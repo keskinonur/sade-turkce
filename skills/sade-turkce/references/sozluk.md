@@ -22,9 +22,10 @@ Betik, başlığı "Kaçın" ile başlayan her tabloyu okur. Kurallar:
 - Bir kelimenin sonunda `*` varsa o kelime ön ek olarak aranır: `husus*` kelimesi "hususunda" kelimesini de bulur. Kalıbın her kelimesinde kullanılabilir: `katkı* sağla*` kalıbı "katkılar sağlayacak" kalıbını bulur.
 - Sonda `*` yoksa yalnız tam kelime aranır. Kesme işaretinden sonraki ek sayılmaz.
 - Birden çok kelimelik kalıp yazabilirsin: `söz konusu`.
-- Betik kural kodunu bölüm başlığından alır. Eski resmi dil ve yabancı kelime K3 olur. Şişkin kalıp C5, belirsiz nicelik K5, ASCII yazım H1, kurum terimi K1 olur.
+- Betik kural kodunu bölüm başlığından alır. Eski resmi dil ve yabancı kelime K3 olur. Şişkin kalıp C5, belirsiz nicelik K5, ASCII yazım H1, kurum terimi K1 olur. H1 bulguları HATA sayılır.
 - "Not" sütununa bir kural kodu yazarsan (örneğin C4) betik onu kullanır.
 - "Not" sütununda "yumuşak" yazıyorsa betik bulguyu BİLGİ olarak verir. Bu kelimeler bazen doğru kullanılır. Yoksa bulgu UYARI olur.
+- Bir kalıp daha uzun bir kalıbın içindeyse betik yalnız uzun olanı yazar.
 - Bu sözlük bir başlangıçtır. Ekip kendi kelimelerini ekleyebilir.
 
 ## 2. Eski resmi dil
@@ -34,6 +35,9 @@ Betik, başlığı "Kaçın" ile başlayan her tabloyu okur. Kurallar:
 | akabinde | sonra | |
 | vaziyet* | durum | |
 | sebebiyet* | neden ol | |
+| aksam | parça | |
+| aksamı | parçası | |
+| aksamın* | parçanın | |
 | aksamlar* | parçalar | |
 | teminen | için | |
 | mütevellit* | kaynaklanan | |
@@ -57,6 +61,12 @@ Betik, başlığı "Kaçın" ile başlayan her tabloyu okur. Kurallar:
 | muhtelif | çeşitli, farklı | |
 | mütemadiyen | sürekli | |
 | vasıtasıyla | ile | |
+| suretiyle | ile, -arak | |
+| marifetiyle | ile | |
+| maksadıyla | için | |
+| esnasında | sırasında | |
+| dahilinde | içinde | |
+| bahse konu | bu | |
 | yegane | tek | |
 | bilahare | sonra | |
 | keza | ayrıca, aynı şekilde | |
@@ -64,6 +74,7 @@ Betik, başlığı "Kaçın" ile başlayan her tabloyu okur. Kurallar:
 | arz et* | sun | |
 | arz ed* | sun | |
 | halihazırda | şu anda | |
+| hali hazırda | şu anda | |
 | sarf et* | harca | |
 | sarf ed* | harca | |
 | nihai | son | |
@@ -97,9 +108,15 @@ Bu kalıplar asıl fiili gizler. Asıl fiili bul ve onu kullan.
 | bu çerçevede | sil | |
 | bu doğrultuda | buna göre | |
 | ile ilgili olarak | hakkında, için | |
+| ilişkin olarak | hakkında, için | |
+| doğrultusunda | göre | |
+| kapsamında | içinde, için; ya da sil | yumuşak |
+| çerçevesinde | göre; ya da sil | yumuşak |
 | göz önünde bulundur* | düşün, hesaba kat | |
 | hayata geçir* | başlat, uygula, kur | |
 | imkan* tanı* | "-ebilir" yapısı: "hızlı çalışmaya imkan tanır" yerine "hızlı çalışır" | |
+| imkan* sağla* | "-ebilir" yapısı | |
+| imkan* ver* | "-ebilir" yapısı | |
 | olanak* sağla* | "-ebilir" yapısı | |
 | olanak* tanı* | "-ebilir" yapısı | |
 | mümkün kıl* | "-ebilir" yapısı | |
@@ -213,8 +230,12 @@ Talimatta bu fiilleri kullan. Her fiilin tek anlamı vardır. Aynı iş için he
 | it / çek | kol, kızak, kapak | |
 | sık / gevşet | vida, cıvata, somun; torku yaz | |
 | tak / çıkar | parça, kablo, kart | |
+| yerleştir | parçayı yuvasına ya da yerine oturtmak | |
+| koy / kaldır | bir yere bırakmak, yerden yukarı almak | "kaldır": silmek anlamında |
+| getir | şalteri, kolu ya da değeri bir konuma almak; konumu yaz | |
 | bağla / ayır | konnektör, hortum, ağ bağlantısı | |
 | ölç | değer okumak; aleti ve birimi yaz | |
+| uygula | prosedür, yöntem; adını yaz | |
 | kontrol et | bakmak, denetlemek; neye bakılacağını yaz | "yönetmek" anlamında |
 | ayarla | bir değeri belirli konuma getirmek; değeri yaz | |
 | temizle | kir, talaş, yağ almak; neyle yapılacağını yaz | |
@@ -241,7 +262,7 @@ Kurumun kendi terimlerini buraya ekle. Aynı şey için birden çok kelime kulla
 
 `cikar.py` bu tabloyu okur. Bir metinde aynı gruptan iki ya da daha çok kelime geçerse "eşanlamlı şüphesi" verir. Bu bir şüphedir. Kelimeler bazen farklı şeyleri anlatır. Örnek: makine ile tezgah aynı şey olmayabilir. Karar okura ve metne göre verilir.
 
-Kelimeleri virgülle ayır. Sonda `*` varsa kelime ön ek olarak aranır.
+Kelimeleri virgülle ayır. Sonda `*` varsa kelime ön ek olarak aranır. Birden çok kelimelik üye yazabilirsin: `sıkma momen*`.
 
 | Eşanlamlı grubu | Not |
 |---|---|
@@ -252,7 +273,7 @@ Kelimeleri virgülle ayır. Sonda `*` varsa kelime ön ek olarak aranır.
 | kontrol*, denetle*, denetim*, muayene* | |
 | talimat*, prosedür*, yönerge* | |
 | sensör*, sensor*, algılayıcı* | |
-| pano*, kumanda dolab*, elektrik dolab* | iki kelimelik üyeler şimdilik sayılmaz |
+| pano*, kumanda dolab*, elektrik dolab* | |
 | konveyör*, taşıyıcı bant*, bant* | |
 | tork*, sıkma momen* | |
 | müşteri*, alıcı* | yumuşak |

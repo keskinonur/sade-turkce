@@ -114,10 +114,11 @@ Terimler tablosunun başlığı "Kaçın" ile başlamalı. Yoksa denetim betiği
 
 ## 6. Karşılaştırma raporunu okuma
 
-- **Kaynakta var, sade metinde yok (HATA):** Bir değer düşmüş. Geri ekle. Değer bilerek çıkarıldıysa (örneğin "Ek bilgi" bölümüne taşındıysa) o bölümü de karşılaştırmaya kat.
+- **Kaynakta var, sade metinde yok (HATA):** Bir değer düşmüş. Geri ekle. Değer bilerek çıkarıldıysa (örneğin "Ek bilgi" bölümüne taşındıysa) o bölümü de karşılaştırmaya kat. Betik sayıyı birimiyle arar: "24 V" yerinde olsa da "24 saat" düştüyse HATA verir.
 - **Sade metinde var, kaynakta yok (UYARI):** Yeni bir değer eklenmiş. Uydurma olabilir. Kaynakta yazıyla geçiyorsa ("üç") sorun yoktur.
-- **Birim farkı (UYARI):** Aynı sayı farklı birimle yazılmış. Birim dönüşümü yapılmadıysa hatadır.
+- **Birim farkı (HATA):** Birim düşmüş ya da değişmiş: "45 Nm" yerine "45", "10 mm" yerine "10 cm". Birimi geri koy. Kaynakta birim yokken sade metinde varsa UYARI verir.
+- **Daha az geçen değerler (UYARI):** Aynı değer kaynakta daha çok geçiyor. Tekrarı sildiysen sorun yoktur. İki değer farklı şeyleri anlatıyorsa düşeni geri ekle.
 - **Kısaltma ve özel isim (BİLGİ):** Kısaltma açılmış ya da isim düşmüş olabilir. Kontrol et.
-- **Uyarılar (HATA):** Sade metinde bir seviyede daha az etiketli uyarı varsa bir uyarı kaybolmuş olabilir. Daha çok uyarı varsa kaynaktaki etiketsiz bir uyarı etiketlenmiş olabilir. Bu iyidir ama seviyenin doğru seçildiğini kontrol et (U1).
+- **Uyarılar (HATA ya da BİLGİ):** Uyarı sayısı azaldıysa ya da bir uyarının seviyesi düştüyse HATA verir. Seviye yükseldiyse ya da uyarı sayısı arttıysa BİLGİ verir. Kaynaktaki etiketsiz bir uyarı etiketlenmiş olabilir. Bu iyidir ama seviyenin doğru seçildiğini kontrol et (U1).
 
-Betik yazıyla yazılmış sayıları ve birimsiz tek haneli sayıları karşılaştırmaz. Koşulları ("lamba kırmızı yanarsa") ve sıralamayı da karşılaştırmaz. Bunları sen kontrol et.
+Betik yazıyla yazılmış sayıları karşılaştırmaz. Tek haneli sayıyı yalnız birimi ya da teknik bir ismi varsa karşılaştırır: "5 mm", "Hat 3", "0 konumu". Koşulları ("lamba kırmızı yanarsa") ve sıralamayı da karşılaştırmaz. Bunları sen kontrol et.

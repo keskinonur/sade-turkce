@@ -10,10 +10,11 @@ Kullanım:
         Kaynaktaki sayı, birim, kısaltma, özel isim ve uyarılar sade metinde var mı?
         Sade metinde kaynakta olmayan bir değer var mı?
 
-Betik aday listesi verir, karar vermez. Terim seçimini insan ya da Claude yapar.
+Betik aday listesi verir, karar vermez. Terim seçimini insan ya da ajan yapar.
 Eşanlamlı grupları ../references/sozluk.md içindeki "Eşanlamlı" tablosundan okunur.
 Yalnız Python 3 standart kütüphanesini kullanır.
-Karşılaştırmada eksik değer ya da eksik uyarı varsa 1 ile çıkar.
+Karşılaştırmada eksik değer, birim farkı ya da eksik uyarı varsa 1 ile çıkar.
+Dosya okunamazsa 2 ile çıkar.
 """
 
 import argparse
@@ -21,31 +22,73 @@ import re
 import signal
 import sys
 import unicodedata
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, namedtuple
 from pathlib import Path
 
-REF_DIR = Path(__file__).resolve().parent.parent / "references"
+from ortak import REF_DIR, SEMBOL_BIRIMLER, dosya_oku, kucuk, utf8_ayarla
 
 BUYUK = "A-ZÇĞİÖŞÜ"
 KUCUK = "a-zçğıöşü"
+# En ciddi seviye başta
 UYARI_SEVIYELERI = ("TEHLİKE", "UYARI", "DİKKAT", "ÖNEMLİ", "NOT")
-BIRIMLER = (
-    "mm", "cm", "km", "m", "µm", "μm", "kg", "g", "ton", "N", "kN", "Nm", "MPa", "GPa",
-    "bar", "Pa", "kPa", "V", "kV", "mV", "A", "mA", "W", "kW", "kWh", "MW", "Hz", "kHz",
-    "rpm", "d/dk", "°C", "°", "K", "s", "sn", "ms", "dk", "saat", "gün", "hafta", "ay",
-    "yıl", "adet", "kez", "tur", "vuruş", "L", "ml", "lt", "dB", "lux", "lx", "GB", "MB",
-    "TL", "EUR", "USD", "€", "$",
+
+# --- Birimler -------------------------------------------------------------
+# Uzun kelime birimleri her eki alır: "12 dakikadır", "20.000 vuruşta".
+UZUN_BIRIMLER = (
+    "milimetre", "santimetre", "kilometre", "metre", "mikron", "kilogram", "gram", "litre",
+    "dakika", "saniye", "saat", "hafta", "vuruş", "adet", "tane", "devir", "derece",
+    "volt", "amper", "watt", "newton",
 )
-# Ek alabilen kelime birimleri: "12 dakikadır", "20.000 vuruşta"
-EKLI_BIRIMLER = ("dakika", "saniye", "saat", "hafta", "vuruş", "adet", "devir", "metre", "derece")
+# Kısa kelime birimlerinde yalnız bilinen ekler aranır. Yoksa "2 turuncu" ve "5 yıldız" da birim olur.
+KISA_BIRIMLER = ("gün", "ay", "yıl", "tur", "kez", "kere", "defa", "ton")
+_KISA_EK = (r"(?:l[ae]r|l[ıiuü][kğ]|s[ıiuü]z)?"
+            r"(?:[ıiuü](?:n(?:[dt]?[ae]n?)?)?|[dt][ae]n?(?:ki)?|[dt][ıiuü]r|[ae]|l[ae])?")
+
+
+def _secenek(liste):
+    return "|".join(re.escape(b) for b in sorted(liste, key=len, reverse=True))
+
+
+_SEMBOL = rf"(?:{_secenek(SEMBOL_BIRIMLER)})[²³]?"
 BIRIM_RE = re.compile(
-    r"\s?(?:(" + "|".join(EKLI_BIRIMLER) + r")|("
-    + "|".join(re.escape(b) for b in sorted(BIRIMLER, key=len, reverse=True))
-    + r")(?![^\W_]))"
+    rf"\s?(?:(?P<sembol>{_SEMBOL}(?:/{_SEMBOL})?)(?![^\W_])"
+    rf"|(?P<uzun>{_secenek(UZUN_BIRIMLER)})[^\W\d_]*"
+    rf"|(?P<kisa>{_secenek(KISA_BIRIMLER)}){_KISA_EK}(?![^\W_]))"
 )
+YUZDE_SONDA_RE = re.compile(r"\s?%(?!\s?\d)")
+# Aynı birimin farklı yazımları tek biçime çevrilir: "12 dakika" ile "12 dk" aynıdır.
+BIRIM_KANONIK = {
+    "milimetre": "mm", "santimetre": "cm", "kilometre": "km", "metre": "m", "mikron": "µm",
+    "μm": "µm", "kilogram": "kg", "gram": "g", "litre": "L", "l": "L", "lt": "L", "mL": "ml",
+    "dakika": "dk", "saniye": "sn", "s": "sn", "h": "saat", "volt": "V", "amper": "A",
+    "watt": "W", "newton": "N", "kere": "kez", "defa": "kez", "tane": "adet", "lx": "lux",
+    "rpm": "d/dk", "dev/dk": "d/dk", "devir/dk": "d/dk", "devir/dakika": "d/dk", "kB": "KB",
+    "€": "EUR", "$": "USD", "₺": "TL",
+}
+# Düşmesi bilgi kaybı sayılmayan birimler: "5 adet vuruş" yerine "5 vuruş" yazılabilir.
+SAYAC_BIRIMLER = {"adet"}
+SAYILAN_BIRIMLER = {"vuruş", "tur", "kez"}
+# Birbirinin yerine geçebilen birimler
+UYUMLU_BIRIMLER = {frozenset(("derece", "°")), frozenset(("derece", "°C"))}
+
+# Tek haneli sayıyı teknik bilgiye çeviren isimler: "Hat 3", "Vana 4". "Adım" yok,
+# çünkü sadeleştirmede adım numarası değişebilir.
+ETIKET_ISIMLERI = set("""
+hat faz vana tip bölüm madde şekil tablo seviye kademe konum pozisyon istasyon hücre makine pres
+robot sensör motor pompa silo tank kanal giriş çıkış kart modül eksen bölge alan kat kapı depo
+vardiya grup sınıf rev revizyon sürüm versiyon no numara kalıp program mod reçete parti lot
+blok konveyör dolap pano düğme valf röle port aşama zon operasyon fırın kazan seri numune kod
+nozul palet raf kol ünite cihaz
+""".split())
+
 YARDIMCI_FIIL = ("edil", "eder", "edin", "etme", "ediy", "yapıl", "yapma", "olur", "olma",
                  "olar", "olan", "gerek", "sağla", "gerçekleş")
-SAYI_RE = re.compile(r"(?<![^\W_])(±|\+/-)?\d+(?:[.,]\d+)*")
+# Eksi işareti, aralık tiresi değilse sayıya aittir: "-20 °C" eksi, "10-20 °C" aralık.
+SAYI_RE = re.compile(
+    r"(?:(?:±|\+/-)\s?|(?<![\w.,°)\]])(?<!\d )(?<!\d%)(?<!\d %)[-−–](?=\d))?"
+    r"(?:(?<![^\W_])|(?<=\d[xX]))\d+(?:[.,]\d+)*"
+)
+ARALIK_RE = re.compile(r"\s?(?:[-–—…]|\.{2,3}|ile|ila)\s?")
 KISALTMA_RE = re.compile(rf"(?<![^\W_])[{BUYUK}][{BUYUK}0-9]+(?:[-/][{BUYUK}0-9]+)*(?![^\W_])")
 OZEL_ISIM_RE = re.compile(rf"(?<=[^\s.!?:;(\"“]\s)[{BUYUK}][{KUCUK}]+(?:['’][{KUCUK}]+)?")
 ROMEN_RE = re.compile(r"[IVXLC]+")
@@ -57,8 +100,7 @@ olur olmalı olabilir yapın edin her iki ayrıca yine hem sadece yalnız kez ş
 """.split())
 
 
-def kucuk(s):
-    return s.replace("I", "ı").replace("İ", "i").lower()
+Deger = namedtuple("Deger", "kanonik birim etiket goster yer baglam onemli")
 
 
 def kok(kelime):
@@ -67,13 +109,107 @@ def kok(kelime):
 
 
 def sayi_kanonik(sayi):
-    isaret = "±" if sayi.startswith(("±", "+/-")) else ""
-    s = sayi.lstrip("±").replace("+/-", "")
-    if re.fullmatch(r"\d{1,3}(?:\.\d{3})+", s):  # 1.200 binlik
-        s = s.replace(".", "")
-    elif re.fullmatch(r"\d+[.,]\d+", s):  # 3,5 ya da 3.5 ondalık
+    isaret = ""
+    if sayi.startswith(("±", "+/-")):
+        isaret = "±"
+    elif sayi[0] in "-−–":
+        isaret = "-"
+    s = re.sub(r"^\D+", "", sayi)
+    if re.fullmatch(r"[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?", s):  # 1.200 ya da 1.250,50
+        s = s.replace(".", "").replace(",", ".")
+    elif re.fullmatch(r"[1-9]\d{0,2}(?:,\d{3})+\.\d+", s):  # 1,250.50
+        s = s.replace(",", "")
+    if re.fullmatch(r"\d+[.,]\d+", s):  # 3,5 ya da 3.5 ondalık
         s = s.replace(",", ".").rstrip("0").rstrip(".")
     return isaret + s
+
+
+def birim_kanonik(ham):
+    if ham in BIRIM_KANONIK:
+        return BIRIM_KANONIK[ham]
+    return "/".join(BIRIM_KANONIK.get(p, p) for p in ham.split("/")) if ham != "d/dk" else ham
+
+
+def etiket_bul(t, bas, son):
+    """Sayının bağlı olduğu teknik ismi döndürür: "Hat 3" -> "hat", "0 konumu" -> "konum"."""
+    m = re.search(r"([^\W\d_]+)(?:\s+(?:no|numara)[.:]?)?[\s-]$", t[:bas])
+    if m:
+        kelime = m.group(1)
+        if kucuk(kelime) in ETIKET_ISIMLERI:
+            return kucuk(kelime)
+        # Cümle ortasında büyük harfle yazılan isim: "... Reaktör 2 ..."
+        once = t[:m.start()].rstrip()
+        if son - bas <= 2 and re.fullmatch(rf"[{BUYUK}][{KUCUK}]{{2,}}", kelime) and once and once[-1] not in ".!?:;(\"“|":
+            return kucuk(kelime)
+    m = re.match(r"\s(konum|pozisyon)", t[son:])
+    if m:
+        return m.group(1)
+    m = re.match(r"(?:\.|\s?(?:no|numara)['’]?l[ıu])\s([^\W\d_]+)", t[son:])  # "3. hat", "3 numaralı vana"
+    if m:
+        uyan = [e for e in ETIKET_ISIMLERI if kucuk(m.group(1)).startswith(e) and len(e) >= 3]
+        return max(uyan, key=len, default="")
+    return ""
+
+
+def degerleri_bul(t, yer):
+    """Bir satırdaki sayıları birimleri ve bağlamlarıyla çıkarır."""
+    ham_liste = []
+    for sm in SAYI_RE.finditer(t):
+        ham = sm.group(0)
+        once = t[:sm.start()]
+        if re.search(r"(?<![^\W_])[eE]ksi\s$", once) and ham[0].isdigit():  # "eksi 20 °C"
+            ham = "-" + ham
+        son = sm.end()
+        birim = yazim = ""
+        bm = BIRIM_RE.match(t, son)
+        if re.search(r"%\s?$|(?<![^\W_])[yY]üzde\s$", once):
+            birim = "%"
+        elif re.search(r"[€$₺]\s?$", once):
+            yazim = once.rstrip()[-1]
+            birim = birim_kanonik(yazim)
+        elif bm:
+            yazim = bm.group("sembol") or bm.group("uzun") or bm.group("kisa")
+            birim = birim_kanonik(yazim)
+            son = bm.end()
+            if birim == "yıl" and re.fullmatch(r"(?:19|20)\d\d", ham):  # "2026 yılında" bir tarihtir
+                birim = yazim = ""
+        elif YUZDE_SONDA_RE.match(t, son):
+            birim = "%"
+            son = YUZDE_SONDA_RE.match(t, son).end()
+        etiket = "" if birim else etiket_bul(t, sm.start(), sm.end())
+        ham_liste.append([sm, ham, birim, yazim, etiket, son])
+
+    # Aralıkta birim bir kez yazılır: "10-20 °C", "-20 ile 40 °C", "%5-10"
+    def aralik_mi(i):
+        return ARALIK_RE.fullmatch(t, ham_liste[i][0].end(), ham_liste[i + 1][0].start())
+
+    for i in range(len(ham_liste) - 2, -1, -1):
+        sol, sag = ham_liste[i], ham_liste[i + 1]
+        if not sol[2] and not sol[4] and sag[2] and aralik_mi(i):
+            sol[2], sol[3] = sag[2], sag[3]
+    for i in range(len(ham_liste) - 1):
+        sol, sag = ham_liste[i], ham_liste[i + 1]
+        if sol[2] == "%" and not sag[2] and aralik_mi(i):
+            sag[2] = "%"
+
+    cikti = []
+    for sm, ham, birim, yazim, etiket, son in ham_liste:
+        kanonik = sayi_kanonik(ham)
+        rakam = len(re.sub(r"\D", "", kanonik))
+        onemli = bool(birim or etiket) or rakam >= 2 or kanonik[0] in "±-"
+        if birim == "%":
+            goster = "%" + ham
+        elif birim:
+            goster = f"{ham} {yazim}"
+        elif etiket:
+            goster = f"{etiket} {ham}"
+        else:
+            goster = ham
+        bas = t.rfind(" ", 0, max(0, sm.start() - 25)) + 1
+        bit = t.find(" ", son + 15)
+        baglam = t[bas: bit if bit > 0 else len(t)].strip()
+        cikti.append(Deger(kanonik, birim, etiket, goster, yer, baglam, onemli))
+    return cikti
 
 
 # ---------------------------------------------------------------------------
@@ -100,8 +236,8 @@ def satirlari_oku(metin):
         if kod or not st or re.fullmatch(r"\|?[\s:|-]+\|?", st):
             continue
         t = re.sub(r"`[^`]*`", " ", st)
-        t = re.sub(r"https?://\S+", " ", t)
         t = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", t)
+        t = re.sub(r"https?://\S+", " ", t)
         t = t.lstrip(">").strip()
         baslik = t.startswith("#")
         t = re.sub(r"^(#{1,6}|[-*+]|\d+[.)])\s+", "", t)
@@ -145,7 +281,7 @@ def esanlamli_gruplari():
 
 def cikar(dosyalar):
     sonuc = {
-        "degerler": [],          # (kanonik, birim, ham, yer, bağlam, önemli)
+        "degerler": [],          # Deger
         "kisaltmalar": defaultdict(list),
         "ozel": defaultdict(list),
         "ikililer": Counter(),
@@ -153,6 +289,7 @@ def cikar(dosyalar):
         "uyarilar": [],          # (seviye, yer, metin)
         "kelimeler": Counter(),
         "kelime_sayisi": 0,
+        "metin": "",             # küçük harfli metin, çok kelimeli eşanlamlılar için
     }
     for ad, metin in dosyalar:
         for no, t, baslik in satirlari_oku(metin):
@@ -163,20 +300,8 @@ def cikar(dosyalar):
             if m:
                 sonuc["uyarilar"].append((m.group(1), yer, t))
 
-            for sm in SAYI_RE.finditer(t):
-                ham = sm.group(0)
-                bm = BIRIM_RE.match(t, sm.end())
-                birim = (bm.group(1) or bm.group(2)) if bm else ""
-                yuzde = t[max(0, sm.start() - 2):sm.start()].strip().endswith("%")
-                if yuzde:
-                    birim = "%"
-                kanonik = sayi_kanonik(ham)
-                onemli = bool(birim) or bool(re.search(r"[.,±]", ham)) or len(kanonik.lstrip("±")) >= 2
-                bas = t.rfind(" ", 0, max(0, sm.start() - 25)) + 1
-                son = t.find(" ", (bm.end() if bm else sm.end()) + 15)
-                baglam = t[bas: son if son > 0 else len(t)].strip()
-                sonuc["degerler"].append((kanonik, birim, ham + (" " + birim if birim and birim != "%" else ""),
-                                          yer, baglam, onemli))
+            sonuc["degerler"] += degerleri_bul(t, yer)
+            sonuc["metin"] += kucuk(t) + "\n"
 
             if not tum_buyuk and not baslik:
                 for km in KISALTMA_RE.finditer(t):
@@ -202,18 +327,20 @@ def cikar(dosyalar):
     return sonuc
 
 
-def esanlamli_sayimi(kelimeler, gruplar):
+def esanlamli_sayimi(metin, gruplar):
+    """Küçük harfli metinde her grubun üyelerini sayar. Uzun üye önce aranır ve bulunduğu yer
+    silinir. Böylece "taşıyıcı bant" ayrıca "bant" diye sayılmaz."""
     bulunan = []
     for grup in gruplar:
+        kalan = metin
         sayim = {}
-        for uye in grup:
-            onek = uye.endswith("*")
-            kok_ = uye.rstrip("*")
-            if " " in kok_:
-                continue
-            n = sum(c for k, c in kelimeler.items() if (k.startswith(kok_) if onek else k == kok_))
+        for uye in sorted(grup, key=len, reverse=True):
+            desen = r"(?<![^\W_])" + r"\s+".join(
+                re.escape(p.rstrip("*")) + (r"[^\W_]*" if p.endswith("*") else "") for p in uye.split()
+            ) + r"(?![^\W_])"
+            kalan, n = re.subn(desen, " ", kalan)
             if n:
-                sayim[kok_] = n
+                sayim[uye.replace("*", "")] = n
         if len(sayim) >= 2:
             bulunan.append(sayim)
     return bulunan
@@ -234,7 +361,7 @@ def rapor_yaz(sonuc, gruplar):
     o.append("")
     o.append("Bu liste adaydır. Terimleri seç, gereksizleri sil.")
 
-    esan = esanlamli_sayimi(sonuc["kelimeler"], gruplar)
+    esan = esanlamli_sayimi(sonuc["metin"], gruplar)
     o += ["", "## Eşanlamlı şüphesi (K1)", ""]
     if esan:
         o.append("Aynı kavram için birden çok kelime kullanılmış olabilir. Her grupta bir kelime seç.")
@@ -269,17 +396,17 @@ def rapor_yaz(sonuc, gruplar):
         o.append("Bulunmadı.")
 
     o += ["", "## Korunacak değerler", ""]
-    onemli = [d for d in sonuc["degerler"] if d[5]]
+    onemli = [d for d in sonuc["degerler"] if d.onemli]
     if onemli:
         o += ["| Değer | Yer | Bağlam |", "|---|---|---|"]
-        for kanonik, birim, ham, yer, baglam, _ in onemli:
-            o.append(f"| {('%' if birim == '%' else '')}{ham} | {yer} | {baglam.replace('|', ' ')} |")
+        for d in onemli:
+            o.append(f"| {d.goster} | {d.yer} | {d.baglam.replace('|', ' ')} |")
     else:
         o.append("Bulunmadı.")
-    kucuk_sayi = sum(1 for d in sonuc["degerler"] if not d[5])
+    kucuk_sayi = len(sonuc["degerler"]) - len(onemli)
     if kucuk_sayi:
         o.append("")
-        o.append(f"Birimsiz tek haneli {kucuk_sayi} sayı listeye alınmadı.")
+        o.append(f"Birimsiz ve bağlamsız tek haneli {kucuk_sayi} sayı listeye alınmadı.")
 
     o += ["", "## Uyarılar", ""]
     if sonuc["uyarilar"]:
@@ -290,29 +417,74 @@ def rapor_yaz(sonuc, gruplar):
     return "\n".join(o)
 
 
+def _anahtar(d):
+    return (d.birim, d.etiket)
+
+
+def degerleri_esle(kaynak, sade):
+    """Değerleri (sayı, birim) çiftleriyle birer birer eşler. Kaynakta iki kez geçen değer
+    sade metinde de iki kez aranır. Dört liste döndürür: eksik, birim, tekrar, fazla."""
+    eksik, birim, tekrar, fazla = [], [], [], []
+    for k in dict.fromkeys(d.kanonik for d in kaynak + sade):
+        kd = [d for d in kaynak if d.kanonik == k]
+        sd = [d for d in sade if d.kanonik == k]
+        k_anahtar = Counter(map(_anahtar, kd))
+        s_anahtar = Counter(map(_anahtar, sd))
+        kalan_s = list(sd)
+
+        def al(kosul):
+            for s in kalan_s:
+                if kosul(s):
+                    kalan_s.remove(s)
+                    return s
+            return None
+
+        # 1. Aynı birim, 2. birbirinin yerine geçen birim
+        kalan_k = [d for d in kd if not al(lambda s: _anahtar(s) == _anahtar(d))]
+        kalan_k = [d for d in kalan_k
+                   if not al(lambda s: frozenset((s.birim, d.birim)) in UYUMLU_BIRIMLER)]
+        # 3. Birimli değerler önce, birimsizler sonra
+        kalan_k.sort(key=lambda d: (not d.birim, not d.onemli))
+        dusen = []
+        for d in kalan_k:
+            if d.birim:
+                s = al(lambda s: s.birim) or al(lambda s: True)
+                if s is None:
+                    dusen.append(d)
+                elif s.birim:
+                    if d.birim in SAYAC_BIRIMLER and s.birim in SAYILAN_BIRIMLER:
+                        continue
+                    birim.append(("HATA", f"{d.goster} ({d.yer}): sade metinde {s.goster} ({s.yer})"))
+                elif d.birim not in SAYAC_BIRIMLER:
+                    birim.append(("HATA", f"{d.goster} ({d.yer}): sade metinde birimsiz {s.goster} ({s.yer})"))
+            else:
+                s = al(lambda s: True)
+                if s is None:
+                    dusen.append(d)
+                elif s.birim and d.onemli:
+                    birim.append(("UYARI", f"{d.goster} ({d.yer}): sade metinde birim eklenmiş: {s.goster} ({s.yer})"))
+                elif s.etiket and d.etiket:
+                    birim.append(("UYARI", f"{d.goster} ({d.yer}): sade metinde {s.goster} ({s.yer})"))
+        # 4. Eşi bulunmayanlar
+        for d in dusen:
+            if not d.onemli:
+                continue
+            if s_anahtar[_anahtar(d)]:
+                satir = (d.goster, k_anahtar[_anahtar(d)], s_anahtar[_anahtar(d)])
+                if satir[1:] not in [t[1:] for t in tekrar if t[0] == d.goster]:
+                    tekrar.append(satir)
+            else:
+                eksik.append(d)
+        for s in kalan_s:
+            if s.onemli and not k_anahtar[_anahtar(s)] and not (kd and s.etiket):
+                fazla.append(s)
+    return eksik, birim, tekrar, fazla
+
+
 def karsilastir(kaynak, sade):
     o = []
     hata = False
-
-    k_deg = {}
-    for kanonik, birim, ham, yer, baglam, onemli in kaynak["degerler"]:
-        if onemli:
-            k_deg.setdefault(kanonik, []).append((birim, ham, yer, baglam))
-    s_deg = {}
-    for kanonik, birim, ham, yer, baglam, onemli in sade["degerler"]:
-        if onemli:
-            s_deg.setdefault(kanonik, []).append((birim, ham, yer, baglam))
-
-    k_tum = {d[0] for d in kaynak["degerler"]}
-    s_tum = {d[0] for d in sade["degerler"]}
-    eksik = [(k, v) for k, v in k_deg.items() if k not in s_tum]
-    fazla = [(k, v) for k, v in s_deg.items() if k not in k_tum]
-    birim_farki = []
-    for k in set(k_deg) & set(s_deg):
-        kb = {b for b, *_ in k_deg[k]}
-        sb = {b for b, *_ in s_deg[k]}
-        if kb != sb and (kb - {""}) and (sb - {""}):
-            birim_farki.append((k, kb, sb, s_deg[k][0][2]))
+    eksik, birim, tekrar, fazla = degerleri_esle(kaynak["degerler"], sade["degerler"])
 
     o.append("# Kaynak ve sade metin karşılaştırması")
     o.append("")
@@ -322,26 +494,30 @@ def karsilastir(kaynak, sade):
     o += ["", "## Kaynakta var, sade metinde yok", ""]
     if eksik:
         hata = True
-        for k, v in eksik:
-            birim, ham, yer, baglam = v[0]
-            o.append(f"- [HATA] {ham} ({yer}): \"{baglam}\"")
+        for d in eksik:
+            o.append(f"- [HATA] {d.goster} ({d.yer}): \"{d.baglam}\"")
     else:
         o.append("Eksik değer yok.")
 
     o += ["", "## Sade metinde var, kaynakta yok", ""]
     if fazla:
         o.append("Bu değerler uydurma olabilir. Kaynağı kontrol et.")
-        for k, v in fazla:
-            birim, ham, yer, baglam = v[0]
-            o.append(f"- [UYARI] {ham} ({yer}): \"{baglam}\"")
+        for d in fazla:
+            o.append(f"- [UYARI] {d.goster} ({d.yer}): \"{d.baglam}\"")
     else:
         o.append("Yeni değer yok.")
 
-    if birim_farki:
+    if birim:
         o += ["", "## Birim farkı", ""]
-        for k, kb, sb, yer in birim_farki:
-            o.append(f"- [UYARI] {k}: kaynakta {', '.join(sorted(kb - {''}))}, "
-                     f"sade metinde {', '.join(sorted(sb - {''}))} ({yer})")
+        for seviye, mesaj in birim:
+            hata = hata or seviye == "HATA"
+            o.append(f"- [{seviye}] {mesaj}")
+
+    if tekrar:
+        o += ["", "## Daha az geçen değerler", ""]
+        o.append("Tekrar silinmiş olabilir. Farklı bir bilgi düşmüşse geri ekle.")
+        for goster, kn, sn in tekrar:
+            o.append(f"- [UYARI] {goster}: kaynakta {kn} kez, sade metinde {sn} kez")
 
     eksik_kis = sorted(set(kaynak["kisaltmalar"]) - set(sade["kisaltmalar"]))
     eksik_ozel = sorted(k for k in kaynak["ozel"] if len(k) > 2 and kucuk(k) not in sade["kelimeler"])
@@ -364,28 +540,40 @@ def karsilastir(kaynak, sade):
     else:
         for seviye in UYARI_SEVIYELERI:
             if ks[seviye] or ss[seviye]:
-                durum = ""
-                if ss[seviye] < ks[seviye]:
-                    durum = "  [HATA] sade metinde eksik"
-                    hata = True
-                o.append(f"- {seviye}: kaynakta {ks[seviye]}, sade metinde {ss[seviye]}{durum}")
-        if sum(ss.values()) > sum(ks.values()):
+                o.append(f"- {seviye}: kaynakta {ks[seviye]}, sade metinde {ss[seviye]}")
+        # Her seviye için "bu seviyede ya da daha ciddi" uyarıları say. Sayı azaldıysa
+        # bir uyarı ya düşmüş ya da daha hafif bir seviyeye inmiştir.
+        inen = yukselen = False
+        kt = st = 0
+        for seviye in UYARI_SEVIYELERI:
+            kt += ks[seviye]
+            st += ss[seviye]
+            inen = inen or st < kt
+            yukselen = yukselen or st > kt
+        if st < kt:
+            o.append(f"- [HATA] Sade metinde eksik uyarı var: kaynakta {kt}, sade metinde {st}.")
+        elif inen:
+            o.append("- [HATA] Bir uyarının seviyesi düşürülmüş. Kaynaktaki seviyeyi geri koy.")
+        elif st > kt:
             o.append("- [BİLGİ] Sade metinde daha çok etiketli uyarı var. "
                      "Kaynaktaki etiketsiz bir uyarı etiketlenmiş olabilir; kontrol et.")
+        elif yukselen:
+            o.append("- [BİLGİ] Bir uyarının seviyesi yükseltilmiş. Seviyeyi U1 kuralıyla kontrol et.")
+        hata = hata or inen
 
-    o += ["", "Not: Yazıyla yazılmış sayılar (\"üç\") ve birimsiz tek haneli sayılar karşılaştırılmaz."]
+    o += ["", "Not: Yazıyla yazılmış sayılar (\"üç\") ve bağlamı olmayan tek haneli sayılar karşılaştırılmaz."]
     return "\n".join(o), hata
 
 
 def oku(yol):
-    if yol == "-":
-        return "standart girdi", sys.stdin.read()
-    return Path(yol).name, Path(yol).read_text(encoding="utf-8")
+    ad = "standart girdi" if yol == "-" else Path(yol).name
+    return ad, dosya_oku(yol)
 
 
 def main():
     if hasattr(signal, "SIGPIPE"):
         signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    utf8_ayarla()
     ap = argparse.ArgumentParser(description="Terim ve bilgi çıkarma, karşılaştırma")
     ap.add_argument("kaynak", nargs="+", help='Kaynak dosya(lar). Standart girdi için "-"')
     ap.add_argument("--karsilastir", nargs="+", metavar="SADE", help="Sade metin dosya(lar)ı")

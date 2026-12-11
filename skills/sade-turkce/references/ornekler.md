@@ -18,7 +18,7 @@ Her örnekte önce kaynak metin, sonra sade metin var. Notlar hangi kuralın uyg
 > Makine çalışır vaziyetteyken koruyucu kapağın açılması, hareketli aksamlara temas riski nedeniyle ciddi yaralanmalara sebebiyet verebileceğinden kesinlikle yasaktır.
 
 Sonra:
-> UYARI: Makine çalışırken koruyucu kapağı açmayın. Hareketli parçalar elinizi sıkıştırabilir.
+> UYARI: Makine çalışırken koruyucu kapağı açmayın. Hareketli parçalara temas ciddi yaralanmaya yol açabilir.
 
 Notlar: U1 (ağır yaralanma olabilir, bu yüzden UYARI), U2 (komutla başla), C6 (zarf-fiil yığını bölündü), K3 ("vaziyet", "sebebiyet").
 
@@ -42,7 +42,7 @@ Arıza giderme bilgisini tabloyla ver. Her satırda bir belirti olsun.
 | Belirti | Olası neden | Yapılacak iş |
 |---|---|---|
 | Kırmızı lamba yanıp sönüyor. | Hava basıncı 4 bar altında. | Kompresörü kontrol edin. |
-| Motor çalışmıyor. | Acil stop düğmesi basılı. | Düğmeyi saat yönünde çevirip bırakın. |
+| Motor çalışmıyor. | Acil stop düğmesi basılı. | Kilidi açılana kadar düğmeyi saat yönünde çevirin. |
 
 Notlar: C10 (durum önce), T1 (emir kipi). Tablo hücresinde de cümle kurallarına uy.
 
@@ -89,6 +89,6 @@ Okurlar arasında teknisyen de mühendis de var. Terimi silme. İlk geçtiği ye
 > Sistem, enkoder geri beslemesi üzerinden kapalı çevrim konum kontrolü yaparak servo motorun hedef pozisyondan sapmasını ±0,05 mm tolerans dahilinde tutmaktadır.
 
 Sonra:
-> Sistem kapalı çevrim konum kontrolü yapar. Yani enkoder motorun konumunu sürekli ölçer ve sürücü sapmayı düzeltir. Böylece servo motor hedef konumdan en fazla ±0,05 mm sapar.
+> Sistem kapalı çevrim konum kontrolü yapar. Yani enkoder motorun konumunu ölçer, sistem de sapmayı düzeltir. Servo motor hedef konumdan en fazla ±0,05 mm sapar.
 
 Notlar: Terim ("kapalı çevrim", "enkoder") korundu. Açıklama ayrı cümlede, mühendis atlayabilir. Tolerans aynen kaldı. C4 ("-maktadır"), C6 ("yaparak").

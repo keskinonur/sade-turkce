@@ -1,6 +1,6 @@
 ---
 name: sade-turkce
-description: Türkçe metni ASD-STE100 mantığıyla sade ve kısa yazar, sadeleştirir, denetler. Talimat, kılavuz, uyarı, rapor, e-posta için; "sadeleştir", "anlaşılır yap", "STE" isteklerinde kullan.
+description: Türkçe metni ASD-STE100 mantığıyla sade yazar, kısaltır, denetler. Talimat, kılavuz, uyarı, rapor, e-posta için; "sadeleştir", "kısalt", "anlaşılır yap", "yapay zeka", "STE" isteklerinde kullan.
 license: Apache-2.0
 ---
 
@@ -40,10 +40,10 @@ Kural kodları denetim raporunda kullanılır.
 ### H. Harf ve yazım
 
 - **H1.** Türk alfabesinin 29 harfini eksiksiz kullan. `ç ğ ı İ ö ş ü` her zaman doğru yazılır. "icin", "degil", "sicaklik" gibi ASCII yazım hatadır.
-- **H2.** Şapkalı harf (`â`, `î`, `û`) kullanma. Doğrusu: kağıt, kar, hala, lazım, rüzgar, dükkan, mekan. Okur bu harfleri gündelik hayatta yazmaz. Şapkayı kaldırınca anlam karışıyorsa kelimeyi değiştir: "kar" yerine "kazanç".
+- **H2.** Şapkalı harf (`â`, `î`, `û`) kullanma. Bu kılavuzda şapkalı harf kullanılmaz: kağıt, kar, hala, lazım, rüzgar, dükkan, mekan. TDK bazı kelimelerde şapkayı korur. Bu kılavuz korumaz, çünkü okur bu harfleri gündelik hayatta yazmaz. Şapkayı kaldırınca anlam karışıyorsa kelimeyi değiştir: "kar" yerine "kazanç".
 - **H3.** `q`, `w`, `x` yalnız özel isim, marka, birim, kod ve formülde olur: Wi-Fi, X ekseni, QR kod. Türkçe kelimede olmaz: "ekspres", "taksi".
 - **H4.** Kısaltma ve özel isme gelen eki kesme işaretiyle ayır. Eki okunuşa göre seç: PLC'ye, CNC'de, MND'nin.
-- **H5.** Sayıları rakamla yaz. Ondalık için virgül, binlik için nokta kullan: 3,5 mm, 1.200 adet. Sayı ile birim arasında boşluk bırak: 24 V, 80 °C. Yüzde işareti sayının önüne gelir: %5. Tarih: 11.12.2026.
+- **H5.** Ölçü, miktar, adım ve teknik değerleri rakamla yaz. Düz anlatımda geçen küçük sayılar yazıyla kalabilir: "iki okur", "üç görev". Ondalık için virgül, binlik için nokta kullan: 3,5 mm, 1.200 adet. Sayı ile birim arasında boşluk bırak: 24 V, 80 °C. Yüzde işareti sayının önüne gelir: %5. Tarih: 11.12.2026.
 - **H6.** Uzun tire kullanma. Yerine nokta, virgül ya da iki nokta koy. Düz tırnak kullan.
 
 ### K. Kelime
@@ -58,7 +58,7 @@ Kural kodları denetim raporunda kullanılır.
 
 ### C. Cümle
 
-- **C1. Cümle kısa olsun.** Talimat cümlesi en fazla 15 kelime. Açıklama cümlesi en fazla 20 kelime. Ortalama 10 ile 12 kelime iyidir. Türkçe eklemeli bir dildir. Bu yüzden STE'nin İngilizce 20 ve 25 kelime sınırı Türkçede yaklaşık 15 ve 20 kelimeye denk gelir.
+- **C1. Cümle kısa olsun.** Talimat cümlesi en fazla 15 kelime. Açıklama cümlesi en fazla 20 kelime. Ortalama 10 ile 12 kelime iyidir. Metni telgraf gibi kesme. Amaç her cümleyi 5 kelimeye indirmek olmasın. Art arda gelen çok kısa cümleler okuru yorar. Bağlı iki bilgiyi "ve", "çünkü", "bu yüzden" ile bağla. Türkçe eklemeli bir dildir. Bu yüzden STE'nin İngilizce 20 ve 25 kelime sınırı Türkçede yaklaşık 15 ve 20 kelimeye denk gelir.
 - **C2. Bir cümlede bir bilgi ya da bir iş olsun.**
 - **C3. Etken çatı kullan, işi yapanı söyle.** "Vana operatör tarafından kapatılır" yerine "Operatör vanayı kapatır" yaz. Talimatta edilgen hiç kullanma. Açıklamada işi yapan önemsizse edilgen kullanabilirsin: "Parça 80 °C'ye ısıtılır."
 - **C4. Bürokratik kip kullanma.** "-mektedir", "-maktadır", "-mekte olup", "-miştir" yerine geniş zaman, şimdiki zaman ya da "-di" kullan. "Sistem veri toplamaktadır" yerine "Sistem veri toplar" yaz.
@@ -94,7 +94,7 @@ Kural kodları denetim raporunda kullanılır.
 - **P2. Bir paragrafta bir konu olsun.** Paragraf en fazla 6 cümle olsun. İlk cümle konuyu söylesin.
 - **P3. Başlık içeriği adlandırsın.** "Kurulum" iyi bir başlıktır. "Yolculuk başlıyor" kötü bir başlıktır.
 - **P4. Listeyi yalnız sıralı ya da paralel öğe için kullan.** İki cümlelik bilgi düz yazı kalsın.
-- **P5. Süs kullanma.** Emoji, cümle ortasında kalın yazı ve her maddede kalın etiket kullanma.
+- **P5. Süs kullanma.** Emoji, cümle ortasında kalın yazı ve süs olarak kalın etiket kullanma. Yapay zeka metinlerindeki `**Hız:** ...` biçimi süstür. Kural kodu, terim adı ve uyarı seviyesi gibi okurun aradığı başlıklar kalın olabilir.
 
 ### Y. Yapay zeka kalıpları
 
@@ -133,13 +133,13 @@ Sadeleştirirken bilgi silme, bilgi de ekleme. Yeni sayı, örnek, tarih ya da a
    python3 <skill-klasörü>/scripts/denetle.py metin.md
    echo "Metin." | python3 <skill-klasörü>/scripts/denetle.py -
    ```
-   Betik harf, kelime, cümle ve yapay zeka kalıbı kurallarını denetler. Ateşman puanını da hesaplar. Proje sözlüğü varsa `--sozluk terimler.md` ekle.
+   Betik harf, kelime, cümle ve yapay zeka kalıbı kurallarını denetler. Ateşman puanını da hesaplar. Proje sözlüğü varsa `--sozluk terimler.md` ekle. Metnin tamamı talimatsa `--tur talimat` ekle.
 6. Betiğin her bulgusunu metinde kontrol et. Betik kesin karar vermez. Örneğin "-ıp" ile biten bir ismi zarf-fiil sanabilir. Gerçek sorunu düzelt, yanlış alarmı geç. Betik çalışmıyorsa aşağıdaki kontrol listesini elle uygula.
 7. Bilgiyi karşılaştır. Sadeleştirmede kaynak ve sade metni iki dosyaya yaz ve karşılaştır:
    ```
    python3 <skill-klasörü>/scripts/cikar.py kaynak.md --karsilastir sade.md
    ```
-   Betik eksik ya da yeni eklenmiş sayıları, birimleri, kısaltmaları ve uyarıları bulur. Koşulları ve adım sırasını sen kontrol et.
+   Betik eksik ya da yeni eklenmiş sayıları, birimleri, kısaltmaları ve uyarıları bulur. Birim düşerse, birim değişirse ya da uyarı seviyesi inerse HATA verir. Koşulları ve adım sırasını sen kontrol et.
 8. Çıktıyı görevin biçimiyle ver.
 
 ## Ateşman puanı
@@ -157,12 +157,12 @@ Hedef: genel metinde en az 70. Teknik terimi yoğun metinde en az 60. Uzun terim
 **Talimat**
 
 Önce:
-> Makinenin bakım işlemlerinin gerçekleştirilmesine başlanmadan önce, enerji beslemesinin ana şalter vasıtasıyla kesilmiş olduğundan emin olunması ve kilitleme-etiketleme prosedürünün uygulanması gerekmektedir.
+> Makinenin bakım işlemlerinin gerçekleştirilmesine başlanmadan önce, enerji beslemesinin ana şalterin 0 konumuna getirilmesi vasıtasıyla kesilmiş olduğundan emin olunması ve kilitleme-etiketleme prosedürünün uygulanması gerekmektedir.
 
 Sonra:
 > UYARI: Bakıma başlamadan önce enerjiyi kesin.
-> 1. Ana şalteri kapatın.
-> 2. Kilitleme ve etiketleme (LOTO) prosedürünü uygulayın.
+> 1. Ana şalteri 0 konumuna getirin.
+> 2. Kilitleme ve etiketleme prosedürünü uygulayın.
 > 3. Enerjinin kesildiğini kontrol edin.
 
 **Rapor cümlesi**
@@ -210,8 +210,9 @@ Betik yoksa ya da son okumada bu soruları sor:
 - `references/yapay-zeka-kaliplari.md`: Türkçe yapay zeka kalıpları, örnek ve düzeltmeleriyle. Sadeleştirme ve denetleme görevinde oku.
 - `references/ornekler.md`: metin türüne göre önce ve sonra örnekleri. Yeni bir türde yazarken oku.
 - `references/proje-sozlugu.md`: büyüklük kademeleri, proje sözlüğü şablonu ve karşılaştırma raporunun okunuşu. Orta ve büyük işte oku.
-- `scripts/denetle.py`: denetim betiği. `--json` ile makine okur çıktı verir. HATA bulursa 1 ile çıkar.
-- `scripts/cikar.py`: aday terimleri, eşanlamlı şüphesini, kısaltmaları, değerleri ve uyarıları çıkarır. `--karsilastir` ile kaynak ve sade metni karşılaştırır. Eksik değer ya da uyarı bulursa 1 ile çıkar.
+- `scripts/denetle.py`: denetim betiği. Birden çok dosya alır. `--json` ile makine okur çıktı verir. `--tur talimat|aciklama|yazisma` metin türünü seçer. HATA bulursa 1 ile çıkar. `--fail-on uyari` eklenirse UYARI için de 1 ile çıkar. `--sapka-izin` H2 kuralını kapatır. HATA kuralları: H1 ve H2.
+- `scripts/cikar.py`: aday terimleri, eşanlamlı şüphesini, kısaltmaları, değerleri ve uyarıları çıkarır. `--karsilastir` ile kaynak ve sade metni karşılaştırır. Eksik değer, birim farkı ya da eksik uyarı bulursa 1 ile çıkar.
+- `scripts/ortak.py`: iki betiğin ortak parçaları. Tek başına çalıştırılmaz.
 
 İki betik de yalnız Python 3 standart kütüphanesini kullanır.
 

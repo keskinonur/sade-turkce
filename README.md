@@ -18,13 +18,13 @@ Sade metin bilgi kaybetmez. Sayı, birim, tolerans, isim ve teknik terim aynen k
 
 Önce:
 
-> Makinenin bakım işlemlerinin gerçekleştirilmesine başlanmadan önce, enerji beslemesinin ana şalter vasıtasıyla kesilmiş olduğundan emin olunması ve kilitleme-etiketleme prosedürünün uygulanması gerekmektedir.
+> Makinenin bakım işlemlerinin gerçekleştirilmesine başlanmadan önce, enerji beslemesinin ana şalterin 0 konumuna getirilmesi vasıtasıyla kesilmiş olduğundan emin olunması ve kilitleme-etiketleme prosedürünün uygulanması gerekmektedir.
 
 Sonra:
 
 > UYARI: Bakıma başlamadan önce enerjiyi kesin.
-> 1. Ana şalteri kapatın.
-> 2. Kilitleme ve etiketleme (LOTO) prosedürünü uygulayın.
+> 1. Ana şalteri 0 konumuna getirin.
+> 2. Kilitleme ve etiketleme prosedürünü uygulayın.
 > 3. Enerjinin kesildiğini kontrol edin.
 
 ## Kurallar
@@ -86,7 +86,7 @@ Team ve Enterprise planlarında kurum sahibi zip dosyasını kurum ayarlarından
 
 ### skills.sh ve başka ajanlar
 
-Skill, [Agent Skills](https://agentskills.io/specification) açık standardına uyar. [skills.sh](https://skills.sh) CLI'ı ile Codex, Cursor, Gemini CLI gibi araçlara kurabilirsiniz:
+Skill, [Agent Skills](https://agentskills.io/specification) açık standardına uyar. [skills.sh](https://skills.sh) CLI'yi kullanarak Codex, Cursor, Gemini CLI gibi araçlara kurabilirsiniz:
 
 ```
 npx skills add keskinonur/sade-turkce
@@ -102,6 +102,12 @@ CLI desteklemeyen bir araçta `skills/sade-turkce` klasörünü aracın skill kl
 # Metni denetle
 python3 skills/sade-turkce/scripts/denetle.py metin.md
 
+# Birden çok dosyayı denetle, UYARI bulunca da 1 ile çık (CI için)
+python3 skills/sade-turkce/scripts/denetle.py bolum1.md bolum2.md --fail-on uyari
+
+# Talimat metnini denetle: her cümle en fazla 15 kelime
+python3 skills/sade-turkce/scripts/denetle.py talimat.md --tur talimat
+
 # Proje sözlüğüyle denetle
 python3 skills/sade-turkce/scripts/denetle.py metin.md --sozluk terimler.md
 
@@ -112,7 +118,25 @@ python3 skills/sade-turkce/scripts/cikar.py kaynak.md
 python3 skills/sade-turkce/scripts/cikar.py kaynak.md --karsilastir sade.md
 ```
 
-`denetle.py` HATA bulursa 1 ile çıkar. `cikar.py --karsilastir` eksik değer ya da eksik uyarı bulursa 1 ile çıkar. Bu yüzden iki betik de CI içinde çalışabilir.
+`denetle.py` bulguları üç seviyede verir:
+
+| Seviye | Anlamı | Örnek |
+|---|---|---|
+| HATA | Kesin yazım hatası | ASCII Türkçe (H1), şapkalı harf (H2) |
+| UYARI | Düzeltilmesi gereken yer; betik yanılabilir | Uzun cümle, bürokratik kip, yapay zeka kalıbı |
+| BİLGİ | Gözden geçirilecek yer | Ondalık nokta, kıvrık tırnak |
+
+| Seçenek | İşi |
+|---|---|
+| `--fail-on hata` ya da `--fail-on uyari` | Hangi seviyede 1 ile çıkacağını seçer. Varsayılan: `hata` |
+| `--tur talimat`, `aciklama` ya da `yazisma` | Metin türünü seçer. Seçilmezse yalnız numaralı adımlar talimat sayılır |
+| `--sapka-izin` | Şapkalı harfe izin verir |
+| `--sozluk terimler.md` | Ek sözlük kullanır |
+| `--json` | JSON çıktı verir |
+
+Betik tablo hücrelerini de denetler. Başlığı "Kaçın" ya da "Eşanlamlı" ile başlayan sözlük tablolarını atlar. Başka dilde bir bölümü `<!-- denetle: kapat -->` ve `<!-- denetle: aç -->` satırları arasına alabilirsiniz.
+
+`cikar.py --karsilastir` eksik değer, birim farkı, eksik uyarı ya da seviyesi düşmüş uyarı bulursa 1 ile çıkar. İki betik de dosyayı okuyamazsa 2 ile çıkar. Bu yüzden iki betik de CI içinde çalışabilir.
 
 ## Katkı
 
@@ -130,8 +154,10 @@ Hata bildirimi ve öneri için GitHub Issues kullanın. Yanlış alarm veren bir
 
 ## Lisans
 
-Apache License 2.0. Ayrıntı: [LICENSE](LICENSE).
+`Apache-2.0`. Ayrıntı: [LICENSE](LICENSE).
 
+<!-- denetle: kapat -->
 ## English summary
 
 Sade Türkçe (STE-TR) is an Agent Skill that brings the ideas of ASD-STE100 Simplified Technical English to Turkish. It writes, simplifies and audits Turkish text so that both a field technician and a PhD engineer can read it once and act on it correctly. It keeps every number, unit, tolerance and technical term, uses the full Turkish alphabet without circumflex letters, and removes long nested sentences, bureaucratic verb forms and common AI writing patterns. For larger documents it builds a project glossary and checks that no values or warnings were lost. Two dependency-free Python scripts audit text and compare source and simplified versions. Install it on claude.ai or Claude Desktop by uploading the release zip, or in Claude Code with `/plugin marketplace add keskinonur/sade-turkce`.
+<!-- denetle: aç -->
