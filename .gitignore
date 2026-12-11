@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Paketler (Releases sayfasında CI üretir)
+*.zip
+*.skill
+
+# Yerel deneme dosyaları
+/deneme/
+
+# Düzenleyici ve işletim sistemi
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Claude Code yerel ayarları
+.claude/settings.local.json

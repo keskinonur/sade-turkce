@@ -1,0 +1,15 @@
+{
+  "name": "sade-turkce",
+  "description": "Sade Türkçe (STE-TR) skill'i: Türkçe teknik metinleri sade, kısa ve herkesin anlayacağı biçimde yazar.",
+  "owner": {
+    "name": "Onur Keskin",
+    "url": "https://onurkeskin.com"
+  },
+  "plugins": [
+    {
+      "name": "sade-turkce",
+      "source": "./",
+      "description": "ASD-STE100 mantığıyla sade Türkçe yazım: yazar, sadeleştirir, denetler."
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Betik ve standart testleri
+        run: python -m unittest discover -s tests -v
+
+  eklenti:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Claude eklenti doğrulaması
+        run: npx -y @anthropic-ai/claude-code@2.1.345 plugin validate --strict .
+
+  # plugin.json sürümü için henüz sürüm yoksa etiketi ve sürümü oluşturur.
+  # Yeni sürüm için plugin.json içindeki "version" değerini artırıp main'e gönder.
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test, eklenti]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Sürüm yayınlanmış mı
+        id: surum
+        run: |
+          etiket="v$(python3 -c "import json;print(json.load(open('.claude-plugin/plugin.json'))['version'])")"
+          echo "etiket=$etiket" >> "$GITHUB_OUTPUT"
+          if gh release view "$etiket" > /dev/null 2>&1; then
+            echo "yeni=hayir" >> "$GITHUB_OUTPUT"
+            echo "$etiket zaten yayınlanmış, atlanıyor."
+          else
+            echo "yeni=evet" >> "$GITHUB_OUTPUT"
+          fi
+      - name: claude.ai için zip paketi
+        if: steps.surum.outputs.yeni == 'evet'
+        run: cd skills && zip -r ../sade-turkce.zip sade-turkce -x '*/__pycache__/*'
+      - name: Sürümü yayınla
+        if: steps.surum.outputs.yeni == 'evet'
+        run: |
+          gh release create "${{ steps.surum.outputs.etiket }}" sade-turkce.zip \
+            --target "$GITHUB_SHA" \
+            --title "${{ steps.surum.outputs.etiket }}" \
+            --generate-notes
