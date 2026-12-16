@@ -1,7 +1,7 @@
 {
   "name": "sade-turkce",
   "displayName": "Sade Türkçe (STE-TR)",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "ASD-STE100 mantığıyla sade Türkçe yazım: yazar, sadeleştirir, denetler. Terim sözlüğü ve bilgi koruma içerir.",
   "author": {
     "name": "Onur Keskin",
@@ -10,5 +10,13 @@
   "homepage": "https://github.com/keskinonur/sade-turkce",
   "repository": "https://github.com/keskinonur/sade-turkce",
   "license": "Apache-2.0",
-  "keywords": ["türkçe", "turkish", "plain-language", "ste", "asd-ste100", "technical-writing", "readability"]
+  "keywords": [
+    "türkçe",
+    "turkish",
+    "plain-language",
+    "ste",
+    "asd-ste100",
+    "technical-writing",
+    "readability"
+  ]
 }

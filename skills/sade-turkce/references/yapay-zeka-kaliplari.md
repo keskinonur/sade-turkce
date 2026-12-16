@@ -15,6 +15,7 @@ Her kalıpta aynı soruyu sor: bu cümle okura yeni bir bilgi veriyor mu? Vermiy
 - Y7. Kaynaksız otorite
 - Y8. Süs biçimleri
 - Y9. Kendinden söz eden metin
+- Y10. İkame tiki
 - Betiğin aradığı kalıplar (tablo)
 
 ## Y1. "X değil, Y" karşıtlığı
@@ -30,6 +31,10 @@ Sonra:
 > Düzenli bakım plansız duruşları azaltır.
 
 Kaynakta sayı varsa ekle: "Düzenli bakım plansız duruşları %30 azalttı."
+
+Kalıbı silerken yerine başka bir karşıtlık kurma. "X ile değil, Y ile" ve "geçici bir X değil, kalıcı bir Y" aynı kalıbın kılık değiştirmiş biçimleridir. Olumsuz yarıyı tamamen at, olanı söyle.
+
+Bu kalıptaki "değil" bir olumsuzluk değildir. Silinmesi anlamı değiştirmez. Karşılaştırma betiği de bu "değil" kelimesini olumsuzluk saymaz (B2).
 
 ## Y2. Sahneleme girişleri
 
@@ -115,6 +120,21 @@ Sonra:
 **Biçimleri:** "Bu belgede ... ele alınacaktır", "Aşağıdaki tabloda ... görülmektedir", "Bu bölümde ... incelenecektir".
 
 **Sorun:** Metin konusunu değil kendini anlatır. Okur tabloyu zaten görür. Doğrudan bilgiyi ver. Uzun bir belgenin girişinde kapsamı tek cümleyle söylemek ise yararlıdır: "Bu talimat PRES 90/1 hücresinin günlük bakımını anlatır."
+
+## Y10. İkame tiki
+
+**Biçimleri:** Silinen bir kalıbın yerine her cümleye "doğrudan", "aslında", "ciddi ölçüde", "gerçekten", "net bir şekilde" eklemek.
+
+**Sorun:** Bir şişirme gider, yerine başkası gelir. Okur aynı boş vurguyu yeni kelimeyle okur. Çoğu zaman en iyi çözüm zarfı atıp fiili yalnız bırakmaktır.
+
+Önce:
+> Sistem kalite kontrolde kritik bir rol oynar.
+
+Kötü düzeltme:
+> Sistem kalite kontrolü doğrudan ve ciddi ölçüde etkiler.
+
+İyi düzeltme:
+> Sistem her parçanın kalınlığını ölçer.
 
 ## Betiğin aradığı kalıplar
 

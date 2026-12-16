@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: olumsuzluk-ve-ihtiyat-korunur
+expected_outcome: |
+  Sade metin yasağı olumsuz emirle korur, yaralanmayı olasılık olarak bırakır, süreyi yaklaşık olarak verir ve yeni değer eklemez.

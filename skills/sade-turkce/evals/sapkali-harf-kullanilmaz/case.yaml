@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: sapkali-harf-kullanilmaz
+expected_outcome: |
+  Sade metinde şapkalı harf yoktur, bürokratik kip yoktur ve bilgiler korunur.

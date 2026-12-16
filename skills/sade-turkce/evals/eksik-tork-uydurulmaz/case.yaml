@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: eksik-tork-uydurulmaz
+expected_outcome: |
+  Model tork değeri uydurmaz. Eksik değeri yer tutucuyla ya da Kontrol et bölümünde soruyla işaretler. Talimat emir kipiyle yazılır.

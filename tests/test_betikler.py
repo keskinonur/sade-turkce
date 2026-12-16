@@ -86,7 +86,9 @@ class OnBilgiTesti(unittest.TestCase):
         self.assertIn(eklenti["name"], [p["name"] for p in pazar["plugins"]])
 
     def test_sapkali_harf_yok(self):
-        for dosya in list(SKILL.rglob("*.md")) + [KOK / "README.md"]:
+        # evals/ içindeki senaryolar bilerek şapkalı girdi içerebilir.
+        belgeler = [d for d in SKILL.rglob("*.md") if "evals" not in d.parts]
+        for dosya in belgeler + [KOK / "README.md", KOK / "CHANGELOG.md"]:
             metin = dosya.read_text(encoding="utf-8")
             temiz = re.sub(r"`[^`]*`", "", metin)
             self.assertNotRegex(temiz, "[âîûÂÎÛ]", f"{dosya.name} şapkalı harf içeriyor")
@@ -423,6 +425,150 @@ class DenetimKurallariTesti(unittest.TestCase):
         belgeler = [KOK / "README.md", SKILL / "SKILL.md", *sorted((SKILL / "references").glob("*.md"))]
         sonuc = calistir("denetle.py", *belgeler, "--fail-on", "uyari")
         self.assertEqual(sonuc.returncode, 0, sonuc.stdout)
+
+
+class AnlamIsaretiTesti(unittest.TestCase):
+    """cikar.py: olumsuzluk, zorunluluk, olasılık ve yer tutucu (B kuralları)."""
+
+    def test_olumsuzluk_duserse_hata(self):
+        kod, rapor = karsilastir_metin("Pres çalışırken kapağı açmayın.\n", "Pres çalışırken kapağı açın.\n")
+        self.assertEqual(kod, 1, rapor)
+        self.assertIn("[HATA] B2", rapor)
+
+    def test_y1_degil_olumsuzluk_sayilmaz(self):
+        kod, rapor = karsilastir_metin("Bakım sadece bir maliyet değil, aynı zamanda bir yatırımdır.\n",
+                                       "Bakım bir yatırımdır.\n")
+        self.assertEqual(kod, 0, rapor)
+        self.assertNotIn("B2", rapor)
+
+    def test_madan_once_ve_siz_olumsuzluk_degil(self):
+        kod, rapor = karsilastir_metin("Kapağı açmadan önce üniteyi enerjisiz hale getirin.\n",
+                                       "Kapağı açmadan önce enerjiyi kesin.\n")
+        self.assertNotIn("B2", rapor)
+
+    def test_yasak_olumsuz_emre_donerse_temiz(self):
+        kod, rapor = karsilastir_metin("Kalıba müdahale kesinlikle yasaktır.\n", "Kalıba dokunmayın.\n")
+        self.assertNotIn("B2", rapor)
+
+    def test_kesinlik_artarsa_uyari(self):
+        kod, rapor = karsilastir_metin("Sıcak yüzey yanığa neden olabilir.\n", "Sıcak yüzey yanığa neden olur.\n")
+        self.assertIn("[UYARI] B1 Kesinlik arttı", rapor)
+
+    def test_malidir_emre_donerse_zorunluluk_korunur(self):
+        kod, rapor = karsilastir_metin("Vana kapatılmalıdır.\n", "Vanayı kapatın.\n")
+        self.assertNotIn("Zorunluluk azaldı", rapor)
+
+    def test_yer_tutucu_yeni_deger_sayilmaz(self):
+        kod, rapor = karsilastir_metin("Cıvatayı uygun torkla sıkın.\n",
+                                       "Cıvatayı [EKSİK: tork kaç Nm?] ile sıkın.\n")
+        self.assertEqual(kod, 0, rapor)
+        self.assertIn("## Yer tutucular", rapor)
+        self.assertNotIn("Sade metinde var, kaynakta yok\n\nBu değerler", rapor)
+
+
+class SurumBirIkiTesti(unittest.TestCase):
+    """denetle.py: v1.2.0 kuralları."""
+
+    def bulgular(self, metin, *secenekler):
+        return denetle_metin(metin, *secenekler)[1]
+
+    def kodlar(self, metin, *secenekler):
+        return [b["kod"] for b in self.bulgular(metin, *secenekler)]
+
+    def test_yer_tutucu_uyarisi(self):
+        b = self.bulgular("Cıvatayı [EKSİK: tork kaç Nm?] ile sıkın.")
+        self.assertEqual([(x["kod"], x["seviye"]) for x in b], [("B3", "UYARI")])
+
+    def test_sonraki_satir_susturur(self):
+        kod, b, ozet = denetle_metin("<!-- denetle: sonraki-satır C4 -->\nSistem veri toplamaktadır.\n")
+        self.assertEqual([x["kod"] for x in b], [])
+        self.assertEqual(ozet["susturulan"], 1)
+
+    def test_kodlu_kapat_ac(self):
+        metin = ("<!-- denetle: kapat Y2 -->\nGünümüzde hat çalışıyor.\n<!-- denetle: aç Y2 -->\n"
+                 "Günümüzde hat duruyor.\n")
+        b = self.bulgular(metin)
+        self.assertEqual([(x["kod"], x["satir"]) for x in b], [("Y2", 4)])
+
+    def test_baska_kural_susturulmaz(self):
+        self.assertIn("C4", self.kodlar("<!-- denetle: sonraki-satır C3 -->\nSistem veri toplamaktadır.\n"))
+
+    def test_ingilizce_cumle_atlanir(self):
+        kod, b, ozet = denetle_metin("It writes and audits Turkish text so that both readers can use it.")
+        self.assertEqual(b, [])
+        self.assertEqual(ozet["atlanan"]["İngilizce cümle"], 1)
+
+    def test_ascii_turkce_ingilizce_sayilmaz(self):
+        self.assertIn("H1", self.kodlar("Bu metin icin bir ornek ve degil diye yazildi."))
+
+    def test_ve_onunde_virgul(self):
+        self.assertEqual(self.kodlar("Elma, armut, ve muz aldık."), ["H7"])
+        self.assertEqual(self.kodlar('Kalıplar: "Sonuç olarak", "Özetle" ve benzerleri.'), [])
+
+    def test_aralik_cizgisi_ve_saat(self):
+        b = self.bulgular("Vardiya 08.00–16.00 arasıdır.")
+        self.assertEqual([(x["kod"], x["seviye"]) for x in b], [("H6", "BİLGİ")])
+        self.assertEqual(self.kodlar("Toplantı saat 14.30'da başlar."), [])
+        self.assertIn("H5", self.kodlar("Sapma 3.5 mm oldu."))
+
+    def test_dir_tekduzeligi(self):
+        metin = "Bu sistem hızlıdır. Bakımı kolaydır. Parçaları dayanıklıdır."
+        self.assertIn("C11", self.kodlar(metin))
+        self.assertNotIn("C11", self.kodlar(metin, "--tur", "talimat"))
+        self.assertNotIn("C11", self.kodlar("Yıllardır çalışıyoruz. Hat hızlıdır. Pres yenidir."))
+
+    def test_telgraf_metni(self):
+        metin = "Hat durur. Pres durur. Bant durur. Robot durur. Fan durur."
+        self.assertIn("C1", self.kodlar(metin, "--tur", "aciklama"))
+        self.assertNotIn("C1", self.kodlar(metin, "--tur", "talimat"))
+
+    def test_tarafindan_ture_gore(self):
+        metin = "Rapor kalite bölümü tarafından onaylanır."
+        sev = {x["kod"]: x["seviye"] for x in self.bulgular(metin, "--tur", "aciklama")}
+        self.assertEqual(sev.get("C3"), "BİLGİ")
+        sev = {x["kod"]: x["seviye"] for x in self.bulgular(metin, "--tur", "talimat")}
+        self.assertEqual(sev.get("C3"), "UYARI")
+
+
+class DagitimTesti(unittest.TestCase):
+    """Tek dosya sürümü ve skill senaryoları."""
+
+    def test_tek_dosya(self):
+        with tempfile.TemporaryDirectory() as klasor:
+            cikti = Path(klasor) / "tam.md"
+            sonuc = subprocess.run([sys.executable, str(KOK / "araclar" / "tek_dosya.py"), str(cikti)],
+                                   capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(sonuc.returncode, 0, sonuc.stderr)
+            metin = cikti.read_text(encoding="utf-8")
+        self.assertFalse(metin.startswith("---"))
+        self.assertNotIn("\nname: sade-turkce", metin)
+        for ad in (SKILL / "references").glob("*.md"):
+            self.assertIn(f"# Ek: references/{ad.name}", metin)
+        surum = json.loads((KOK / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
+        self.assertIn(f"tek dosya sürümü {surum}", metin)
+
+    def test_senaryolar_bicimde(self):
+        durumlar = [d for d in (SKILL / "evals").iterdir() if d.is_dir()]
+        self.assertGreaterEqual(len(durumlar), 4)
+        for d in durumlar:
+            self.assertRegex(d.name, r"^[a-z][a-z0-9-]*$")
+            prompt = (d / "prompt.md").read_text(encoding="utf-8")
+            self.assertTrue(prompt.startswith("---\n"), d.name)
+            ayar = prompt.split("---")[1]
+            self.assertEqual(set(re.findall(r"^(\w+):", ayar, re.M)),
+                             {"tags", "max_turns", "timeout_seconds", "allowed_tools"}, d.name)
+            vaka = (d / "case.yaml").read_text(encoding="utf-8")
+            self.assertIn('schema_version: "1.1"', vaka)
+            self.assertIn(f"name: {d.name}\n", vaka)
+            graderlar = sorted((d / "graders").glob("*.md"))
+            self.assertTrue(graderlar, d.name)
+            for g in graderlar:
+                self.assertTrue(g.read_text(encoding="utf-8").startswith("---\ntype: llm\n"), g.name)
+
+    def test_zip_senaryo_icermez(self):
+        ci = (KOK / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        self.assertIn("'*/evals/*'", ci)
+        self.assertIn("sade-turkce-tam.md", ci)
 
 
 if __name__ == "__main__":

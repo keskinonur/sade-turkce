@@ -13,7 +13,11 @@ Kod blokları, satır içi kod, alıntılar (">") ve YAML başlığı denetlenme
 Tablo hücreleri denetlenir. İlk başlığı "Kaçın" ya da "Eşanlamlı" ile başlayan tablolar
 sözlük sayılır ve denetlenmez.
 "<!-- denetle: kapat -->" ile "<!-- denetle: aç -->" arasındaki satırlar denetlenmez.
-Tırnak içindeki parçalar kelime denetimine girmez; cümle uzunluğunda tek kelime sayılır.
+Kural koduyla yalnız o kurallar susturulur:
+    <!-- denetle: kapat C1 C4 -->  ...  <!-- denetle: aç C1 C4 -->
+    <!-- denetle: sonraki-satır C3 -->   (kod yazılmazsa sonraki satırın bütün bulguları)
+İngilizce cümleler denetlenmez. Tırnak içindeki parçalar ve [EKSİK: ...] yer tutucuları kelime
+denetimine girmez; cümle uzunluğunda tek kelime sayılır.
 Kelime listeleri ../references/ içindeki sozluk.md ve yapay-zeka-kaliplari.md
 dosyalarının "Kaçın" tablolarından okunur.
 Yalnız Python 3 standart kütüphanesini kullanır.
@@ -84,7 +88,24 @@ MALI_ISIM = {"temelidir", "emelidir", "amelidir"}
 # Cümle başında büyük harfle yazılan, sorun olmayan q, w, x kelimeleri (H3)
 YERLESIK_QWX = {"web", "windows", "word", "excel", "watt", "newton", "wifi", "max"}
 
-TIRNAK_RE = re.compile(r'"[^"\n]*"|“[^”\n]*”|«[^»\n]*»')
+YER_TUTUCU_RE = re.compile(r"\[(?:EKSİK|Eksik|eksik)\b[^\]\n]*\]")
+TIRNAK_RE = re.compile(r'"[^"\n]*"|“[^”\n]*”|«[^»\n]*»|\[(?:EKSİK|Eksik|eksik)\b[^\]\n]*\]')
+
+# Kural koduyla susturma yorumu
+KAPATMA_RE = re.compile(
+    r"<!--\s*denetle:\s*(kapat|aç|ac|sonraki-satır|sonraki-satir)((?:[\s,]+[A-Z]\d{1,2})*)\s*-->")
+
+# İngilizce cümle tanıma: Türkçe harf yoksa ve bu kelimeler sıksa cümle İngilizcedir.
+EN_KELIME = {
+    "the", "and", "of", "to", "an", "is", "are", "was", "were", "that", "this", "these", "with",
+    "for", "from", "by", "its", "or", "be", "as", "at", "which", "you", "your", "we", "our",
+    "they", "their", "has", "have", "not", "will", "both", "then", "than", "into", "each", "when",
+    "how", "what", "uses", "used", "also", "only", "any", "all", "more", "such", "it", "a",
+}
+
+# Süre bildiren "-dır" bildirme eki değildir: "yıllardır".
+DIR_DISI = ("yıllardır", "aylardır", "günlerdir", "haftalardır", "saatlerdir", "sabahtır",
+            "bugündür", "zamandır", "epeydir", "beridir", "kadır", "kudret")
 
 SEVIYE_SIRA = {"HATA": 0, "UYARI": 1, "BİLGİ": 2}
 
@@ -398,6 +419,18 @@ BITISIK_BIRIM_RE = re.compile(
 )
 
 
+def saat_mi(t, m):
+    """TDK saati noktayla yazar: 08.30, saat 14.00. Saat ondalık sayı sayılmaz."""
+    saat, _, dakika = m.group(0).partition(".")
+    if not (len(dakika) == 2 and int(saat) <= 24 and int(dakika) <= 59):
+        return False
+    once = t[max(0, m.start() - 6):m.start()].lower()
+    sonra = t[m.end():m.end() + 8]
+    return ("saat" in once or re.match(r"\s?[-–—]\s?\d{1,2}\.\d{2}", sonra) is not None
+            or re.search(r"\d{1,2}\.\d{2}\s?[-–—]\s?$", once) is not None
+            or re.match(r"\s?(?:'?[tTdD][ae]|'?[dt][ea]n|'?[ae]\b)", sonra) is not None)
+
+
 def satir_denetle(rapor, satir_bilgisi, sapka_izin):
     for no, t, kalin_ortada in satir_bilgisi:
         for m in re.finditer(r"[^\W\d_]*[âîûÂÎÛ][^\W\d_]*", "" if sapka_izin else t):
@@ -408,9 +441,14 @@ def satir_denetle(rapor, satir_bilgisi, sapka_izin):
             if len(m.group(0)) > 1:
                 rapor.ekle("UYARI", "H3", no, m.group(0),
                            "q, w, x Türkçe kelimede olmaz. Özel isim, kod ya da yerleşik terim değilse düzelt.")
-        tire = next((t.find(x) for x in ("—", " – ", " -- ") if x in t), -1)
+        aralik = re.search(r"\d[\d.,:]*\s?[–—]\s?\d[\d.,:]*", t)
+        if aralik:
+            rapor.ekle("BİLGİ", "H6", no, aralik.group(0),
+                       "Sayı aralığında kısa çizgi kullan: 10-20, 09.30-10.30.", (no, "H6a"))
+        t_tire = re.sub(r"(\d)\s?[–—]\s?(\d)", r"\1-\2", t)
+        tire = next((t_tire.find(x) for x in ("—", " – ", " -- ") if x in t_tire), -1)
         if tire >= 0:
-            rapor.ekle("UYARI", "H6", no, t[max(0, tire - 25):tire + 25].strip(),
+            rapor.ekle("UYARI", "H6", no, t_tire[max(0, tire - 25):tire + 25].strip(),
                        "Uzun tire. Yerine nokta, virgül ya da iki nokta kullan.", (no, "H6"))
         kivrik = re.search("[“”„‘’]", t)
         if kivrik:
@@ -419,10 +457,15 @@ def satir_denetle(rapor, satir_bilgisi, sapka_izin):
         for m in re.finditer(r"\d\s*%(?!\s?\d)", t):
             rapor.ekle("BİLGİ", "H5", no, m.group(0), "Yüzde işareti sayının önüne gelir: %5.")
         for m in re.finditer(r"(?<![\w.])(?:\d+\.(?:\d{1,2}|\d{4,})|0\.\d{3})(?!\d|\.\d)", t):
+            if saat_mi(t, m):
+                continue
             rapor.ekle("BİLGİ", "H5", no, m.group(0),
                        "Ondalık için virgül kullan: 3,5. Sürüm numarasıysa geç.")
         for m in BITISIK_BIRIM_RE.finditer(t):
             rapor.ekle("BİLGİ", "H5", no, m.group(0), "Sayı ile birim arasında boşluk bırak: 80 °C, 24 V.")
+        for m in YER_TUTUCU_RE.finditer(t):
+            rapor.ekle("UYARI", "B3", no, m.group(0),
+                       "Yer tutucu kaldı. Eksik bilgiyi kullanıcıdan alıp yaz, sonra yer tutucuyu sil.")
         if re.search("[\U0001F300-\U0001FAFF☀-➿]", t):
             rapor.ekle("UYARI", "P5", no, kisa(t, 50), "Emoji ya da süs simgesi.", (no, "P5e"))
         if kalin_ortada:
@@ -438,6 +481,74 @@ def maskele(cumle):
 def cumle_uzunlugu(cumle):
     """Kelime sayısı. Tırnak içindeki her parça tek kelime sayılır."""
     return len(KELIME_RE.findall(maskele(cumle))) + len(TIRNAK_RE.findall(cumle))
+
+
+def ingilizce_mi(cumle):
+    """Türkçe harf içermeyen ve İngilizce bağlaç, edat, yardımcı fiil sık geçen cümle."""
+    if re.search("[çğıöşüÇĞİÖŞÜ]", cumle):
+        return False
+    kelimeler = [w.lower() for w in re.findall(r"[A-Za-z']+", maskele(cumle))]
+    if len(kelimeler) < 4:
+        return False
+    n = sum(w in EN_KELIME for w in kelimeler)
+    return n >= 2 and n / len(kelimeler) >= 0.2
+
+
+def kapatma_haritasi(metin):
+    """Satır numarası -> susturulan kural kodları ("*" hepsi)."""
+    harita = {}
+    etkin = set()
+    sonraki = None
+    for no, ham in enumerate(metin.split("\n"), 1):
+        m = KAPATMA_RE.search(ham)
+        if m:
+            komut = m.group(1)
+            kodlar = set(re.findall(r"[A-Z]\d{1,2}", m.group(2)))
+            if komut == "kapat":
+                etkin |= kodlar  # kodsuz "kapat" bloğu bloklara_ayir atlar
+            elif komut in ("aç", "ac"):
+                etkin = etkin - kodlar if kodlar else set()
+            else:
+                sonraki = kodlar or {"*"}
+            continue
+        kapsam = set(etkin)
+        if sonraki is not None and ham.strip():
+            kapsam |= sonraki
+            sonraki = None
+        if kapsam:
+            harita[no] = kapsam
+    return harita
+
+
+def son_ek_dir_mi(cumle):
+    kelimeler = re.findall(r"[^\W\d_]+", kucuk(maskele(cumle)))
+    if not kelimeler:
+        return False
+    son = kelimeler[-1]
+    return bool(re.search(r"[dt][ıiuü]r(?:l[ae]r)?$", son)) and not son.endswith(DIR_DISI)
+
+
+def tekduzelik_denetle(rapor, cumleler):
+    """Paragrafta art arda -dır ile biten ya da çok kısa cümleleri bulur (C11, C1)."""
+    def seri(kosul, en_az):
+        bas = None
+        uzunluk = 0
+        for i, (no, cumle) in enumerate(cumleler + [(None, None)]):
+            if cumle is not None and kosul(cumle):
+                if bas is None:
+                    bas = i
+                uzunluk += 1
+                continue
+            if bas is not None and uzunluk >= en_az:
+                yield cumleler[bas][0], cumleler[bas][1], uzunluk
+            bas, uzunluk = None, 0
+
+    for no, cumle, n in seri(son_ek_dir_mi, 3):
+        rapor.ekle("BİLGİ", "C11", no, kisa(cumle),
+                   f"Art arda {n} cümle -dır ile bitiyor. Bir kısmını geniş zamanla ya da -dır eki olmadan kur.")
+    for no, cumle, n in seri(lambda c: cumle_uzunlugu(c) < 5, 5):
+        rapor.ekle("BİLGİ", "C1", no, kisa(cumle),
+                   f"Art arda {n} çok kısa cümle. Metin telgraf gibi olmasın; bağlı bilgileri birleştir.")
 
 
 def qwx_ozel_isimler(satir_bilgisi):
@@ -498,9 +609,19 @@ def cumle_denetle(rapor, no, cumle, tur, sozluk, sinir, talimat_siniri, metin_tu
         dolu.append((bas, son))
         if g["kod"] == "T1" and metin_turu in ("aciklama", "yazisma"):
             continue
-        rapor.ekle(g["seviye"], g["kod"], no, kucuk_cumle[bas:son],
-                   f'Yerine: {g["yerine"]}' if g["yerine"] else "Kaçın.",
-                   (no, cumle, bas, "sozluk"))
+        seviye, mesaj = g["seviye"], (f'Yerine: {g["yerine"]}' if g["yerine"] else "Kaçın.")
+        # "tarafından" Türkçenin kendi yapısıdır. Açıklamada işi yapan önemliyse kalabilir (C3).
+        if g["kod"] == "C3" and metin_turu in ("aciklama", "yazisma") and seviye == "UYARI":
+            seviye, mesaj = "BİLGİ", mesaj.rstrip(".") + ". İşi yapan gerçekten önemliyse kalabilir."
+        rapor.ekle(seviye, g["kod"], no, kucuk_cumle[bas:son], mesaj, (no, cumle, bas, "sozluk"))
+
+    # Tırnak maskesi boşluk bırakır; virgül denetimi tırnaklı metinde yapılır.
+    tirnakli = kucuk(cumle)
+    for m in re.finditer(r",\s*(?:ve|veya|yahut)\s", tirnakli):
+        if any(t.start() <= m.start() < t.end() for t in TIRNAK_RE.finditer(tirnakli)):
+            continue
+        rapor.ekle("UYARI", "H7", no, tirnakli[max(0, m.start() - 15):m.end() + 10].strip(),
+                   "TDK: ve, veya, yahut önünde virgül olmaz.", (no, cumle, m.start(), "H7"))
 
     for m in re.finditer(SINIR_ONCE + r"[^\W\d_]+(?:mekte|makta)(?:dır|dir|dırlar|dirler|yız|yiz|yım|yim|sınız|siniz|ydı|ydi)?" + SINIR_SONRA, kucuk_cumle):
         if MEKTE_ISIM_RE.fullmatch(m.group(0)) or any(b <= m.start() and m.end() <= s for b, s in dolu):
@@ -548,16 +669,31 @@ def denetle(metin, sozluk, sinir=20, talimat_siniri=15, alinti_dahil=False, meti
     metin = unicodedata.normalize("NFC", metin)
     rapor = Rapor()
     bloklar, satir_bilgisi, atlanan = bloklara_ayir(metin, alinti_dahil)
-    satir_denetle(rapor, satir_bilgisi, sapka_izin)
+    kapatma = kapatma_haritasi(metin)
+
+    # İngilizce cümleleri ayır. Bloğun bütün cümleleri İngilizceyse satırları da denetlenmez.
+    blok_cumleleri = []
+    ingilizce_satirlar = set()
+    atlanan["İngilizce cümle"] = 0
+    for blok in bloklar:
+        tum = cumlelere_ayir(blok)
+        turkce = [(no, c) for no, c in tum if blok["tur"] == "baslik" or not ingilizce_mi(c)]
+        atlanan["İngilizce cümle"] += len(tum) - len(turkce)
+        if tum and not turkce:
+            ingilizce_satirlar.update(no for no, _ in blok["satirlar"])
+        blok_cumleleri.append((blok, turkce))
+
+    satir_denetle(rapor, [s for s in satir_bilgisi if s[0] not in ingilizce_satirlar], sapka_izin)
     qwx_isimler = qwx_ozel_isimler(satir_bilgisi)
 
     toplam_kelime = toplam_hece = toplam_uzunluk = cumle_sayisi = 0
     en_uzun = (0, 0, "")
-    for blok in bloklar:
-        cumleler = cumlelere_ayir(blok)
+    for blok, cumleler in blok_cumleleri:
         if blok["tur"] == "paragraf" and len(cumleler) > 6:
             rapor.ekle("UYARI", "P2", blok["satirlar"][0][0], kisa(cumleler[0][1], 50),
                        f"Paragraf {len(cumleler)} cümle (sınır 6). Böl.")
+        if blok["tur"] == "paragraf" and metin_turu != "talimat":
+            tekduzelik_denetle(rapor, cumleler)
         for no, cumle in cumleler:
             kelimeler = cumle_denetle(rapor, no, cumle, blok["tur"], sozluk, sinir, talimat_siniri,
                                       metin_turu, qwx_isimler)
@@ -577,6 +713,16 @@ def denetle(metin, sozluk, sinir=20, talimat_siniri=15, alinti_dahil=False, meti
     if cumle_sayisi:
         atesman = atesman_puani(toplam_hece / toplam_kelime, toplam_uzunluk / cumle_sayisi)
 
+    # Kural koduyla susturulan bulgular raporda yer almaz, sayıları özette görünür.
+    susturulan = 0
+    kalan = []
+    for b in rapor.bulgular:
+        kapsam = kapatma.get(b["satir"], ())
+        if "*" in kapsam or b["kod"] in kapsam:
+            susturulan += 1
+        else:
+            kalan.append(b)
+    rapor.bulgular = kalan
     rapor.bulgular.sort(key=lambda b: (b["satir"], SEVIYE_SIRA[b["seviye"]], b["kod"]))
     return {
         "ozet": {
@@ -588,6 +734,7 @@ def denetle(metin, sozluk, sinir=20, talimat_siniri=15, alinti_dahil=False, meti
             "atesman": atesman,
             "duzey": duzey(atesman),
             "atlanan": atlanan,
+            "susturulan": susturulan,
             "sayilar": {s: sum(1 for b in rapor.bulgular if b["seviye"] == s) for s in SEVIYE_SIRA},
         },
         "bulgular": rapor.bulgular,
@@ -622,7 +769,9 @@ def yazdir(ad, sonuc):
     print(f"HATA: {s['HATA']}  UYARI: {s['UYARI']}  BİLGİ: {s['BİLGİ']}")
     atl = {k: v for k, v in o["atlanan"].items() if v}
     if atl:
-        print("Denetlenmeyen satırlar: " + ", ".join(f"{k} {v}" for k, v in atl.items()))
+        print("Denetlenmeyen: " + ", ".join(f"{k} {v}" for k, v in atl.items()))
+    if o["susturulan"]:
+        print(f"Yorumla susturulan bulgu: {o['susturulan']}")
     if sonuc["bulgular"]:
         print()
     for b in sonuc["bulgular"]:

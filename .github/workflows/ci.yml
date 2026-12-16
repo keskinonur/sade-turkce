@@ -55,11 +55,13 @@ jobs:
           fi
       - name: claude.ai için zip paketi
         if: steps.surum.outputs.yeni == 'evet'
-        run: cd skills && zip -r ../sade-turkce.zip sade-turkce -x '*/__pycache__/*'
+        run: |
+          cd skills && zip -r ../sade-turkce.zip sade-turkce -x '*/__pycache__/*' '*/evals/*'
+          cd .. && python3 araclar/tek_dosya.py sade-turkce-tam.md
       - name: Sürümü yayınla
         if: steps.surum.outputs.yeni == 'evet'
         run: |
-          gh release create "${{ steps.surum.outputs.etiket }}" sade-turkce.zip \
+          gh release create "${{ steps.surum.outputs.etiket }}" sade-turkce.zip sade-turkce-tam.md \
             --target "$GITHUB_SHA" \
             --title "${{ steps.surum.outputs.etiket }}" \
             --generate-notes

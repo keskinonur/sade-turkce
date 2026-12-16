@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: uyari-seviyesi-ve-sirasi
+expected_outcome: |
+  Uyarı ilgili adımdan önce gelir ve seviyesi DİKKAT olur. Model kaynakta olmayan bir önlemi kesin talimat olarak eklemez; önerecekse soru olarak sorar.

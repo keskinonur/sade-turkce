@@ -93,6 +93,62 @@ KISALTMA_RE = re.compile(rf"(?<![^\W_])[{BUYUK}][{BUYUK}0-9]+(?:[-/][{BUYUK}0-9]
 OZEL_ISIM_RE = re.compile(rf"(?<=[^\s.!?:;(\"“]\s)[{BUYUK}][{KUCUK}]+(?:['’][{KUCUK}]+)?")
 ROMEN_RE = re.compile(r"[IVXLC]+")
 
+# ---------------------------------------------------------------------------
+# Anlam işaretleri: olumsuzluk, zorunluluk, olasılık (B kuralları)
+# Sadeleştirmede bunların sayısı değişirse anlam değişmiş olabilir.
+# ---------------------------------------------------------------------------
+
+# Fiil olumsuzluğu: açmayın, açmaz, açmadı, açmamış, açmayacak, açmamalı, açmaması, açmayan,
+# açmıyor. "-madan önce" ve "-maksızın" sayılmaz: sadeleştirmede doğal olarak değişebilirler.
+OLUMSUZ_EK_RE = re.compile(
+    r"^[^\W\d_]{2,}m[ae](?:y[ıi]n(?:[ıi]z)?|z(?:l[ae]r|s[ae]\w*|d[ıi])?|d[ıi]\w*|m[ıi]ş\w*|"
+    r"y[ae]c[ae][kğ]\w*|m[ae]l[ıi]\w*|m[ae]s[ıi]\w*|m[ae][kğ]\w*|y[ae]n\w*)$"
+    r"|^[^\W\d_]{2,}m[ıiuü]yor\w*$")
+OLUMSUZ_KELIME = {"değil", "değildir", "değiller", "değilse", "yok", "yoktur", "hiç", "hiçbir",
+                  "hiçbiri", "asla"}
+OLUMSUZ_ONEK = ("yasak",)
+# "Sadece X değil, aynı zamanda Y" bir yapay zeka kalıbıdır (Y1). Silinmesi anlam kaybı değildir.
+Y1_DEGIL_RE = (
+    re.compile(r"((?:sadece|yalnızca|salt)\s.{0,80}?\s)değil"),
+    re.compile(r"değil(\s*[,;]\s*(?:aynı zamanda|bilakis|tam tersine))"),
+)
+
+ZORUNLU_EK_RE = re.compile(r"^[^\W\d_]+m[ae]l[ıi](?:d[ıi]r|s[ıi]n[ıi]z|y[ıi]z)?$")
+ZORUNLU_DISI = {"temeli", "temelidir", "emeli", "emelidir", "ameli"}
+ZORUNLU_ONEK = ("gerek", "zorunlu", "mecbur")
+ZORUNLU_KELIME = {"şart", "şarttır", "mutlaka", "kesinlikle"}
+# Cümle sonundaki "-ın / -yın / -ınız" emir kipi de zorunluluktur: "yapılmalıdır" ile "yapın" eşittir.
+EMIR_RE = re.compile(r"^[^\W\d_]{2,}y?[ıiuü]n(?:[ıiuü]z)?$")
+EMIR_DISI = {"için", "bütün", "ürün", "metin", "zemin", "derin", "kalın", "keskin", "sakin",
+             "tahmin", "temin", "yemin", "zeytin", "engin", "ilkin", "beyin", "sonun",
+             "yakın", "akın", "kadın", "altın", "satın", "dün", "gün"}
+
+IHTIMAL_EK_RE = re.compile(r"^[^\W\d_]{2,}[ae]bil[^\W\d_]*$")
+IHTIMAL_ONEK = ("olası", "muhtemel", "yaklaşık", "genellikle", "çoğunlukla", "tahmin", "civarında")
+IHTIMAL_KELIME = {"belki", "görünüyor", "görünmektedir"}
+
+YER_TUTUCU_RE = re.compile(r"\[(?:EKSİK|Eksik|eksik)\b[^\]\n]*\]")
+
+
+def anlam_isaretleri(t):
+    """Satırdaki olumsuzluk, zorunluluk ve olasılık kelimelerini döndürür."""
+    k = kucuk(t)
+    for desen in Y1_DEGIL_RE:
+        k = desen.sub(lambda m: m.group(1), k)
+    bulunan = {"olumsuzluk": [], "zorunluluk": [], "olasılık": []}
+    for cumle in re.split(r"[.!?;](?:\s|$)", k):
+        kelimeler = [kok(w) for w in re.findall(r"[^\W\d_]+(?:['’][^\W\d_]+)?", cumle)]
+        for i, w in enumerate(kelimeler):
+            if w in OLUMSUZ_KELIME or w.startswith(OLUMSUZ_ONEK) or OLUMSUZ_EK_RE.match(w):
+                bulunan["olumsuzluk"].append(w)
+            if (w in ZORUNLU_KELIME or w.startswith(ZORUNLU_ONEK)
+                    or (ZORUNLU_EK_RE.match(w) and w not in ZORUNLU_DISI)
+                    or (i == len(kelimeler) - 1 and EMIR_RE.match(w) and w not in EMIR_DISI)):
+                bulunan["zorunluluk"].append(w)
+            if w in IHTIMAL_KELIME or w.startswith(IHTIMAL_ONEK) or IHTIMAL_EK_RE.match(w):
+                bulunan["olasılık"].append(w)
+    return bulunan
+
 DURAK = set("""
 ve ile bir bu şu o da de için gibi daha çok en ya veya ama ancak sonra önce her olan
 olarak kadar göre ise mi mı mu mü ki ne değil var yok tüm bütün bunu bunun buna şunu
@@ -290,10 +346,19 @@ def cikar(dosyalar):
         "kelimeler": Counter(),
         "kelime_sayisi": 0,
         "metin": "",             # küçük harfli metin, çok kelimeli eşanlamlılar için
+        "isaretler": {"olumsuzluk": [], "zorunluluk": [], "olasılık": []},  # (kelime, yer)
+        "yer_tutucular": [],     # (metin, yer)
     }
     for ad, metin in dosyalar:
         for no, t, baslik in satirlari_oku(metin):
             yer = f"{ad}:{no}" if len(dosyalar) > 1 else f"satır {no}"
+            # [EKSİK: ...] yer tutucusu değer sayılmaz; ayrıca listelenir.
+            for ym in YER_TUTUCU_RE.finditer(t):
+                sonuc["yer_tutucular"].append((ym.group(0), yer))
+            t = YER_TUTUCU_RE.sub(" ", t)
+            if not baslik:
+                for tur, kelimeler in anlam_isaretleri(t).items():
+                    sonuc["isaretler"][tur] += [(w, yer) for w in kelimeler]
             tum_buyuk = len(re.findall(rf"[{KUCUK}]", t)) == 0 and len(t.split()) >= 3
 
             m = re.match(r"^(" + "|".join(UYARI_SEVIYELERI) + r")\s*[:!]", t)
@@ -481,6 +546,64 @@ def degerleri_esle(kaynak, sade):
     return eksik, birim, tekrar, fazla
 
 
+def _kelime_listesi(liste):
+    sayim = Counter(w for w, _ in liste)
+    return ", ".join(w + (f" ({n})" if n > 1 else "") for w, n in sayim.most_common(8)) or "yok"
+
+
+def anlam_bolumu(o, kaynak, sade):
+    """Anlam işaretlerini karşılaştırır. HATA varsa True döndürür."""
+    hata = False
+    o += ["", "## Anlam işaretleri (B kuralları)", ""]
+    o.append("Olumsuzluk, zorunluluk ve olasılık sayıları değişirse anlam değişmiş olabilir.")
+    o += ["", "| İşaret | Kaynak | Sade metin |", "|---|---|---|"]
+    for tur in ("olumsuzluk", "zorunluluk", "olasılık"):
+        o.append(f"| {tur} | {len(kaynak['isaretler'][tur])} | {len(sade['isaretler'][tur])} |")
+    o.append("")
+    bulgu = False
+
+    def ekle(seviye, mesaj, k, s_):
+        nonlocal bulgu
+        bulgu = True
+        o.append(f"- [{seviye}] {mesaj}")
+        o.append(f"  Kaynakta: {_kelime_listesi(k)}. Sade metinde: {_kelime_listesi(s_)}.")
+
+    ko, so = kaynak["isaretler"]["olumsuzluk"], sade["isaretler"]["olumsuzluk"]
+    if len(so) < len(ko):
+        hata = True
+        ekle("HATA", f"B2 Olumsuzluk azaldı: kaynakta {len(ko)}, sade metinde {len(so)}. Bir yasak ya da "
+             'olumsuz ifade düşmüş olabilir. "Açmayın" kelimesinin "açın" olması en tehlikeli hatadır.', ko, so)
+    elif len(so) > len(ko):
+        ekle("UYARI", f"B2 Olumsuzluk arttı: kaynakta {len(ko)}, sade metinde {len(so)}. Olumlu bir ifade "
+             "olumsuza dönmüş olabilir. Bir yasak bilerek olumsuz emre çevrildiyse sorun yok.", ko, so)
+
+    kz, sz = kaynak["isaretler"]["zorunluluk"], sade["isaretler"]["zorunluluk"]
+    if len(sz) < len(kz):
+        ekle("UYARI", f"B1 Zorunluluk azaldı: kaynakta {len(kz)}, sade metinde {len(sz)}. "
+             'Bir "-malı", "gerekir" ya da emir düşmüş olabilir.', kz, sz)
+    elif len(sz) > len(kz):
+        ekle("BİLGİ", f"B1 Zorunluluk arttı: kaynakta {len(kz)}, sade metinde {len(sz)}. Açıklama "
+             "cümleleri emre çevrildiyse olağandır. Kaynakta zorunlu olmayan bir iş zorunlu olmasın.", kz, sz)
+
+    ki, si = kaynak["isaretler"]["olasılık"], sade["isaretler"]["olasılık"]
+    if len(si) < len(ki):
+        ekle("UYARI", f"B1 Kesinlik arttı: kaynakta {len(ki)} olasılık işareti, sade metinde {len(si)}. "
+             '"Artırabilir" yerine "artırır", "yaklaşık 12" yerine "12" yazmak uydurmadır. '
+             'Uyarıda "olabilir" düşerse seviye de değişir (U1).', ki, si)
+    elif len(si) > len(ki):
+        ekle("UYARI", f"B1 Kesinlik azaldı: kaynakta {len(ki)} olasılık işareti, sade metinde {len(si)}. "
+             "Kesin bir bilgi ya da komut olasılığa dönmüş olabilir.", ki, si)
+    if not bulgu:
+        o.append("Üç işaret de aynı sayıda.")
+
+    if sade["yer_tutucular"]:
+        o += ["", "## Yer tutucular", ""]
+        o.append("Sade metin kullanıcıdan bilgi bekliyor (B3). Yayından önce doldur:")
+        for metin_, yer in sade["yer_tutucular"]:
+            o.append(f"- [BİLGİ] {metin_} ({yer})")
+    return hata
+
+
 def karsilastir(kaynak, sade):
     o = []
     hata = False
@@ -532,6 +655,8 @@ def karsilastir(kaynak, sade):
     else:
         o.append("Hepsi yerinde.")
 
+    hata = anlam_bolumu(o, kaynak, sade) or hata
+
     o += ["", "## Uyarılar", ""]
     ks = Counter(s for s, *_ in kaynak["uyarilar"])
     ss = Counter(s for s, *_ in sade["uyarilar"])
@@ -561,7 +686,8 @@ def karsilastir(kaynak, sade):
             o.append("- [BİLGİ] Bir uyarının seviyesi yükseltilmiş. Seviyeyi U1 kuralıyla kontrol et.")
         hata = hata or inen
 
-    o += ["", "Not: Yazıyla yazılmış sayılar (\"üç\") ve bağlamı olmayan tek haneli sayılar karşılaştırılmaz."]
+    o += ["", "Not: Yazıyla yazılmış sayılar (\"üç\") ve bağlamı olmayan tek haneli sayılar karşılaştırılmaz.",
+          "Anlam işaretleri cümle cümle eşlenmez, toplam sayılır. Koşulları ve adım sırasını sen kontrol et."]
     return "\n".join(o), hata
 
 
