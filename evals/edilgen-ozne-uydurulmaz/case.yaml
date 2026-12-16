@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: edilgen-ozne-uydurulmaz
+expected_outcome: |
+  İşi yapanı kaynak söyleyen cümle etken çatıya dönebilir. İşi yapanı kaynak söylemeyen cümleye özne uydurulmaz; cümle edilgen kalır ya da yer tutucu taşır.

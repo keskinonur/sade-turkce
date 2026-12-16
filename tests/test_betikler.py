@@ -466,6 +466,39 @@ class AnlamIsaretiTesti(unittest.TestCase):
         self.assertNotIn("Sade metinde var, kaynakta yok\n\nBu değerler", rapor)
 
 
+class BirinciCogulTesti(unittest.TestCase):
+    """cikar.py --karsilastir: kaynakta olmayan birinci çoğul şahıs (B4)."""
+
+    def test_uydurma_ozne_uyarir(self):
+        kod, rapor = karsilastir_metin("Karlılık raporu bayram sonrası paylaşılacaktır.\n",
+                                       "Karlılık raporunu bayramdan sonra paylaşacağız.\n")
+        self.assertEqual(kod, 0, rapor)
+        self.assertIn("[UYARI] B4 Birinci çoğul şahıs arttı: kaynakta 0, sade metinde 1", rapor)
+        self.assertIn("paylaşacağız", rapor)
+
+    def test_edilgen_kalirsa_temiz(self):
+        kod, rapor = karsilastir_metin("Parti numaraları tedarikçiye bildirilecektir.\n",
+                                       "Parti numaraları tedarikçiye [EKSİK: kim?] bildirilecek.\n")
+        self.assertNotIn("B4", rapor)
+
+    def test_kaynakta_birinci_cogul_varsa_temiz(self):
+        kod, rapor = karsilastir_metin("Toplantımızda görüşülen teklif iletilecektir. Bilgilerinize sunarız.\n",
+                                       "Teklifi size göndereceğiz.\n")
+        self.assertNotIn("B4", rapor)
+
+    def test_ekler(self):
+        for metin in ("Hattı durdurduk.", "Kapağı açtık.", "Raporu yazıyoruz.", "Sonucu ekibimiz inceler.",
+                      "Hattımızda duruş var.", "Bunu biz yaparız.", "Vanayı kapatmalıyız."):
+            kod, rapor = karsilastir_metin("Hat durdu.\n", metin + "\n")
+            self.assertIn("[UYARI] B4", rapor, metin)
+
+    def test_yanlis_alarm_yok(self):
+        metin = ("Betik otomatik çalışır. Plastik kapak artık temiz. Optik sensör kritik değil. "
+                 "Lojistik ve istatistik ekibi taktik konuştu. Günümüzde sandık kullanılmaz. Yüzeyi temizle.\n")
+        kod, rapor = karsilastir_metin("Hat durdu.\n", metin)
+        self.assertNotIn("B4", rapor)
+
+
 class SurumBirIkiTesti(unittest.TestCase):
     """denetle.py: v1.2.0 kuralları."""
 

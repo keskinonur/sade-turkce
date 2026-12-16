@@ -38,7 +38,7 @@ Kurallar STE gibi kodludur. Her bulgu hangi kurala dayandığını söyler.
 | C | Cümle | Talimatta en fazla 15, açıklamada en fazla 20 kelime, etken çatı |
 | T | Talimat | Emir kipi, bir adımda bir eylem, uyarı adımdan önce |
 | U | Uyarı | TEHLİKE, UYARI, DİKKAT, ÖNEMLİ, NOT |
-| B | Bilgi koruma | Kesinlik derecesi, olumsuzluk, eksik bilgi için yer tutucu |
+| B | Bilgi koruma | Kesinlik derecesi, olumsuzluk, eksik bilgi için yer tutucu, bilgi biçimden önce gelir |
 | P | Paragraf | Önce sonuç, en fazla 6 cümle |
 | Y | Yapay zeka kalıpları | "X değil, Y" karşıtlığı, şişirme, özet kapanış |
 
@@ -167,7 +167,7 @@ Rapor kalite bölümü tarafından onaylanır.
 <!-- denetle: aç -->
 ```
 
-`cikar.py --karsilastir` olumsuzluk, zorunluluk ve olasılık kelimelerini de sayar. Olumsuzluk azalırsa HATA verir, çünkü "açmayın" kelimesinin "açın" olması en tehlikeli sadeleştirme hatasıdır. Kesinlik ya da zorunluluk değişirse UYARI verir. Sade metindeki `[EKSİK: ...]` yer tutucularını ayrıca listeler.
+`cikar.py --karsilastir` olumsuzluk, zorunluluk, olasılık ve birinci çoğul şahıs kelimelerini de sayar. Olumsuzluk azalırsa HATA verir, çünkü "açmayın" kelimesinin "açın" olması en tehlikeli sadeleştirme hatasıdır. Kesinlik ya da zorunluluk değişirse UYARI verir. Sade metinde yeni bir birinci çoğul şahıs ("-acağız", "-ıyoruz", "ekibimiz") varsa da UYARI verir. Bu, uydurma bir öznenin işareti olabilir. Sade metindeki `[EKSİK: ...]` yer tutucularını ayrıca listeler.
 
 Eksik değer, birim farkı, eksik uyarı, seviyesi düşmüş uyarı ya da azalan olumsuzluk bulursa 1 ile çıkar. İki betik de dosyayı okuyamazsa 2 ile çıkar. Bu yüzden iki betik de CI içinde çalışabilir.
 

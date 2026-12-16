@@ -127,15 +127,37 @@ IHTIMAL_EK_RE = re.compile(r"^[^\W\d_]{2,}[ae]bil[^\W\d_]*$")
 IHTIMAL_ONEK = ("olası", "muhtemel", "yaklaşık", "genellikle", "çoğunlukla", "tahmin", "civarında")
 IHTIMAL_KELIME = {"belki", "görünüyor", "görünmektedir"}
 
+# Birinci çoğul şahıs: "-acağız", "-ıyoruz", "-dık", "-ırız", "-ımız", "biz". Kaynakta yoksa sade
+# metin bir özne uydurmuş olabilir: "paylaşılacaktır" yerine "paylaşacağız" (B4).
+# "-tık" yalnız ünsüzden sonra sayılır: "betik", "otomatik" sayılmaz. Son iki ünlüsü uyumsuz kelime
+# alıntıdır: "plastik", "optik", "taktik" sayılmaz.
+BIRINCI_COGUL_RE = re.compile(
+    r"^[^\W\d_]+(?:[ae]c[ae][ğk][ıi]z|[ıiuü]?yor[uü]z|[aeıioöuülmnrvyzbcdgğj]d[ıiuü]k"
+    r"|[çfhkpsşt]t[ıiuü]k|[aeıioöuü]r[ıiuü]z|m[ae]l[ıi]y[ıi]z"
+    r"|[aeıioöuü]m[ıiuü]z(?:[ıiuü]n?|[ae]|[dt][ae]n?|l[ae]|[ıiuü]n[dt][ae]n?|[ıiuü]n[ae])?)$")
+BIRINCI_COGUL_KELIME = {"biz", "bizim", "bize", "bizi", "bizde", "bizden", "bizce", "bizimle"}
+BIRINCI_COGUL_DISI = {"artık", "sandık", "fındık", "sadık", "sidik", "lojistik", "istatistik", "mistik"}
+BIRINCI_COGUL_DISI_ONEK = ("temiz", "günümüz", "optimiz", "minimiz", "maksimiz", "customiz")
+KALIN_UNLU, INCE_UNLU = set("aıou"), set("eiöü")
+
+
+def birinci_cogul_mu(w):
+    if w in BIRINCI_COGUL_KELIME:
+        return True
+    if w in BIRINCI_COGUL_DISI or w.startswith(BIRINCI_COGUL_DISI_ONEK) or not BIRINCI_COGUL_RE.match(w):
+        return False
+    unlu = [h for h in w if h in KALIN_UNLU or h in INCE_UNLU]
+    return (unlu[-2] in KALIN_UNLU) == (unlu[-1] in KALIN_UNLU)
+
 YER_TUTUCU_RE = re.compile(r"\[(?:EKSİK|Eksik|eksik)\b[^\]\n]*\]")
 
 
 def anlam_isaretleri(t):
-    """Satırdaki olumsuzluk, zorunluluk ve olasılık kelimelerini döndürür."""
+    """Satırdaki olumsuzluk, zorunluluk, olasılık ve birinci çoğul şahıs kelimelerini döndürür."""
     k = kucuk(t)
     for desen in Y1_DEGIL_RE:
         k = desen.sub(lambda m: m.group(1), k)
-    bulunan = {"olumsuzluk": [], "zorunluluk": [], "olasılık": []}
+    bulunan = {"olumsuzluk": [], "zorunluluk": [], "olasılık": [], "birinci çoğul": []}
     for cumle in re.split(r"[.!?;](?:\s|$)", k):
         kelimeler = [kok(w) for w in re.findall(r"[^\W\d_]+(?:['’][^\W\d_]+)?", cumle)]
         for i, w in enumerate(kelimeler):
@@ -147,6 +169,8 @@ def anlam_isaretleri(t):
                 bulunan["zorunluluk"].append(w)
             if w in IHTIMAL_KELIME or w.startswith(IHTIMAL_ONEK) or IHTIMAL_EK_RE.match(w):
                 bulunan["olasılık"].append(w)
+            if birinci_cogul_mu(w):
+                bulunan["birinci çoğul"].append(w)
     return bulunan
 
 DURAK = set("""
@@ -346,7 +370,7 @@ def cikar(dosyalar):
         "kelimeler": Counter(),
         "kelime_sayisi": 0,
         "metin": "",             # küçük harfli metin, çok kelimeli eşanlamlılar için
-        "isaretler": {"olumsuzluk": [], "zorunluluk": [], "olasılık": []},  # (kelime, yer)
+        "isaretler": {"olumsuzluk": [], "zorunluluk": [], "olasılık": [], "birinci çoğul": []},  # (kelime, yer)
         "yer_tutucular": [],     # (metin, yer)
     }
     for ad, metin in dosyalar:
@@ -555,9 +579,9 @@ def anlam_bolumu(o, kaynak, sade):
     """Anlam işaretlerini karşılaştırır. HATA varsa True döndürür."""
     hata = False
     o += ["", "## Anlam işaretleri (B kuralları)", ""]
-    o.append("Olumsuzluk, zorunluluk ve olasılık sayıları değişirse anlam değişmiş olabilir.")
+    o.append("Olumsuzluk, zorunluluk, olasılık ve birinci çoğul şahıs sayıları değişirse anlam değişmiş olabilir.")
     o += ["", "| İşaret | Kaynak | Sade metin |", "|---|---|---|"]
-    for tur in ("olumsuzluk", "zorunluluk", "olasılık"):
+    for tur in ("olumsuzluk", "zorunluluk", "olasılık", "birinci çoğul"):
         o.append(f"| {tur} | {len(kaynak['isaretler'][tur])} | {len(sade['isaretler'][tur])} |")
     o.append("")
     bulgu = False
@@ -593,8 +617,14 @@ def anlam_bolumu(o, kaynak, sade):
     elif len(si) > len(ki):
         ekle("UYARI", f"B1 Kesinlik azaldı: kaynakta {len(ki)} olasılık işareti, sade metinde {len(si)}. "
              "Kesin bir bilgi ya da komut olasılığa dönmüş olabilir.", ki, si)
+
+    kb, sb = kaynak["isaretler"]["birinci çoğul"], sade["isaretler"]["birinci çoğul"]
+    if len(sb) > len(kb):
+        ekle("UYARI", f"B4 Birinci çoğul şahıs arttı: kaynakta {len(kb)}, sade metinde {len(sb)}. Kaynakta "
+             'olmayan bir özne eklenmiş olabilir: "paylaşılacaktır" yerine "paylaşacağız". İşi yapanı '
+             "kaynak söylemiyorsa edilgen bırak ya da [EKSİK: kim?] koy.", kb, sb)
     if not bulgu:
-        o.append("Üç işaret de aynı sayıda.")
+        o.append("Dört işaret de aynı sayıda.")
 
     if sade["yer_tutucular"]:
         o += ["", "## Yer tutucular", ""]

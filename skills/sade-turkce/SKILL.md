@@ -40,7 +40,7 @@ Kural kodları denetim raporunda kullanılır.
 ### H. Harf ve yazım
 
 - **H1.** Türk alfabesinin 29 harfini eksiksiz kullan. `ç ğ ı İ ö ş ü` her zaman doğru yazılır. "icin", "degil", "sicaklik" gibi ASCII yazım hatadır.
-- **H2.** Şapkalı harf (`â`, `î`, `û`) kullanma. Bu kılavuzda şapkalı harf kullanılmaz: kağıt, kar, hala, lazım, rüzgar, dükkan, mekan. TDK bazı kelimelerde şapkayı korur. Bu kılavuz korumaz, çünkü okur bu harfleri gündelik hayatta yazmaz. Şapkayı kaldırınca anlam karışıyorsa kelimeyi değiştir: "kar" yerine "kazanç". Bu bilinçli bir tercihtir. TDK'ye uyan başka araçlar ya da kılavuzlar şapka isteyebilir. Bu skill'de H2 her zaman geçerlidir.
+- **H2.** Şapkalı harf (`â`, `î`, `û`) kullanma: kağıt, kar, hala, lazım, rüzgar, dükkan, mekan. TDK ve ona uyan araçlar bazı kelimelerde şapka ister. Bu kılavuz istemez, çünkü okur bu harfleri gündelik hayatta yazmaz. Bağlam anlamı açıyorsa yalnız şapkayı kaldır: "karlılık raporu", "hala bekliyor". Anlam gerçekten karışıyorsa kelimeyi değiştir. Yeni kelime aynı kavramı söylesin: "karlılık" "kazanç" olmaz (B4). Bu skill'de H2 her zaman geçerlidir.
 - **H3.** `q`, `w`, `x` yalnız özel isim, marka, birim, kod ve formülde olur: Wi-Fi, X ekseni, QR kod. Türkçe kelimede olmaz: "ekspres", "taksi".
 - **H4.** Kısaltma ve özel isme gelen eki kesme işaretiyle ayır. Eki okunuşa göre seç: PLC'ye, CNC'de, MND'nin.
 - **H5.** Ölçü, miktar, adım ve teknik değerleri rakamla yaz. Düz anlatımda geçen küçük sayılar yazıyla kalabilir: "iki okur", "üç görev". Ondalık için virgül, binlik için nokta kullan: 3,5 mm, 1.200 adet. Sayı ile birim arasında boşluk bırak: 24 V, 80 °C. Yüzde işareti sayının önüne gelir: %5. Tarih: 11.12.2026.
@@ -59,9 +59,9 @@ Kural kodları denetim raporunda kullanılır.
 
 ### C. Cümle
 
-- **C1. Cümle kısa olsun.** Talimat cümlesi en fazla 15 kelime. Açıklama cümlesi en fazla 20 kelime. Ortalama 10 ile 12 kelime iyidir. Metni telgraf gibi kesme. Amaç her cümleyi 5 kelimeye indirmek olmasın. Art arda gelen çok kısa cümleler okuru yorar. Bağlı iki bilgiyi "ve", "çünkü", "bu yüzden" ile bağla. Türkçe eklemeli bir dildir. Bu yüzden STE'nin İngilizce 20 ve 25 kelime sınırı Türkçede yaklaşık 15 ve 20 kelimeye denk gelir.
+- **C1. Cümle kısa olsun.** Talimat cümlesi en fazla 15 kelime. Açıklama cümlesi en fazla 20 kelime. Ortalama 10 ile 12 kelime iyidir. Metni telgraf gibi kesme. Amaç her cümleyi 5 kelimeye indirmek olmasın. Art arda gelen çok kısa cümleler okuru yorar. Bağlı iki bilgiyi "ve", "çünkü", "bu yüzden" ile bağla.
 - **C2. Bir cümlede bir bilgi ya da bir iş olsun.**
-- **C3. Etken çatı kullan, işi yapanı söyle.** "Vana operatör tarafından kapatılır" yerine "Operatör vanayı kapatır" yaz. Talimatta edilgen hiç kullanma. Açıklamada işi yapan önemsizse edilgen kullanabilirsin: "Parça 80 °C'ye ısıtılır." "Tarafından" Türkçenin kendi yapısıdır. Açıklamada işi yapanı vurgulamak gerekiyorsa kalabilir: "Rapor kalite bölümü tarafından onaylanır." Yazarın kendi kurumu işi yapıyorsa etken kur: "Ekibimiz tarafından gerçekleştirilmiştir" yerine "Ekibimiz yaptı".
+- **C3. Etken çatı kullan, işi yapanı söyle.** "Vana operatör tarafından kapatılır" yerine "Operatör vanayı kapatır" yaz. Talimatta edilgen hiç kullanma. Açıklamada işi yapan önemsizse edilgen kullanabilirsin: "Parça 80 °C'ye ısıtılır." "Tarafından" Türkçenin kendi yapısıdır. Açıklamada işi yapanı vurgulamak gerekiyorsa kalabilir: "Rapor kalite bölümü tarafından onaylanır." Yazarın kendi kurumu işi yapıyorsa etken kur: "Ekibimiz tarafından gerçekleştirilmiştir" yerine "Ekibimiz yaptı". Kaynak işi yapanı söylemiyorsa özne uydurma (B4). Edilgen bırak ya da `[EKSİK: kim?]` koy.
 - **C4. Bürokratik kip kullanma.** "-mektedir", "-maktadır", "-mekte olup", "-miştir" yerine geniş zaman, şimdiki zaman ya da "-di" kullan. "Sistem veri toplamaktadır" yerine "Sistem veri toplar" yaz.
 - **C5. Şişkin fiil kurma.** Asıl fiili kullan. "Kontrol işlemini gerçekleştirin" yerine "Kontrol edin". "Temizliğin yapılması sağlanmalıdır" yerine "Temizleyin".
 - **C6. Bir cümlede en fazla bir zarf-fiil olsun.** Zarf-fiiller: `-ıp`, `-arak`, `-ınca`, `-dıktan sonra`, `-ken`. Daha fazlası varsa cümleyi böl.
@@ -90,7 +90,7 @@ Kural kodları denetim raporunda kullanılır.
 
   Seviyeyi cümlenin kipi taşır: TEHLİKE "olur" der, UYARI ve DİKKAT "olabilir" der. Sadeleştirirken bu kipi değiştirme. "Olabilir" kelimesi "olur" olursa uyarının seviyesi de değişir (B1).
 - **U2. Komutla başla, sonra nedeni yaz.** "UYARI: Kapağı açmadan önce enerjiyi kesin. Panoda 400 V gerilim var."
-- **U3. Uyarıyı yumuşatma.** "Lütfen dikkatli olunuz" bir uyarı değildir, çünkü okura ne yapacağını söylemez.
+- **U3. Uyarıyı yumuşatma.** "Lütfen dikkatli olunuz" bir uyarı değildir, çünkü okura ne yapacağını söylemez. Kaynakta somut önlem yoksa önlem uydurma (B4). Komut yerine yer tutucu koy: `DİKKAT: [EKSİK: önlem ne?] Motor çalışırken parmağınız sıkışabilir.`
 
 ### P. Paragraf ve yapı
 
@@ -121,6 +121,7 @@ Sadeleştirmenin en büyük riski anlamı sessizce değiştirmektir. Bu kurallar
 - **B1. Kesinlik derecesi de bilgidir.** "-abilir", "olası", "yaklaşık", "genellikle" gibi ihtiyat kelimelerini koru. "Artırabilir" yerine "artırır", "yaklaşık 12 dakika" yerine "12 dakika", "birçok" yerine "yüzlerce" yazmak uydurmadır. Zorunluluğu da koru: "-malı", "gerekir" ve emir kipi düşmesin. "Yapılmalıdır" yerine "yapın" yazmak zorunluluğu korur.
 - **B2. Olumsuzluğu koru.** "Açmayın" asla "açın" olmaz. Bir yasağı olumlu emre çevirebilirsin: "Kapağı açmayın" yerine "Kapağı kapalı tutun". Bu durumda anlamın aynı kaldığını kontrol et. "Sadece X değil, aynı zamanda Y" kalıbındaki "değil" bir olumsuzluk değildir, silinebilir (Y1).
 - **B3. Eksik bilgiyi yer tutucuyla işaretle.** Kaynakta olmayan bir bilgi gerekiyorsa uydurma, metne yer tutucu koy: `[EKSİK: tork değeri kaç Nm?]`. Aynı soruyu "Kontrol et" bölümünde de yaz. Denetim betiği kalan yer tutucuyu UYARI olarak gösterir, böylece eksik bilgi yayına çıkmaz.
+- **B4. B kuralları biçim kurallarından önce gelir.** Bir biçim kuralı (C3, U2, U3, H2) bilgi uydurmayı gerektiriyorsa o kuralı orada uygulama. "Kontrol et" bölümünde sormak yetmez. Uydurma bilgi metinde kalmasın: kaynağın yapısını koru ya da yer tutucu koy.
 
 ## Okur seviyesi
 
@@ -128,7 +129,7 @@ Sade yazmak okuru küçümsemek değildir. Teknik kesinliği koru, cümleyi sade
 
 Okurların bir kısmı bir terimi bilmiyorsa, terimi ilk geçtiği yerde kısa ve ayrı bir cümleyle açıkla. Parantez içine uzun açıklama yazma. Bilen okur bu cümleyi atlar.
 
-Sadeleştirirken bilgi silme, bilgi de ekleme. Yeni sayı, örnek, tarih ya da adım uydurma (B1-B3). Ayrıntı çoksa ana metni kısa tut. Ayrıntıyı sona, "Ek bilgi" başlığı altına taşı.
+Sadeleştirirken bilgi silme, bilgi de ekleme. Yeni sayı, örnek, tarih ya da adım uydurma (B1-B4). Ayrıntı çoksa ana metni kısa tut. Ayrıntıyı sona, "Ek bilgi" başlığı altına taşı.
 
 ## İş akışı
 
@@ -151,7 +152,7 @@ Sadeleştirirken bilgi silme, bilgi de ekleme. Yeni sayı, örnek, tarih ya da a
    ```
    python3 <skill-klasörü>/scripts/cikar.py kaynak.md --karsilastir sade.md
    ```
-   Betik eksik ya da yeni eklenmiş sayıları, birimleri, kısaltmaları ve uyarıları bulur. Olumsuzluk, zorunluluk ve olasılık kelimelerini de sayar (B1, B2). Birim düşerse, birim değişirse, uyarı seviyesi inerse ya da olumsuzluk azalırsa HATA verir. Sayılar toplamdır, cümle cümle eşlenmez. Koşulları ve adım sırasını sen kontrol et.
+   Betik eksik ya da yeni eklenmiş sayıları, birimleri, kısaltmaları ve uyarıları bulur. Olumsuzluk, zorunluluk, olasılık ve birinci çoğul şahıs kelimelerini de sayar (B1, B2, B4). Birim düşerse, birim değişirse, uyarı seviyesi inerse ya da olumsuzluk azalırsa HATA verir. Sayılar toplamdır, cümle cümle eşlenmez. Koşulları ve adım sırasını sen kontrol et.
 8. Çıktıyı görevin biçimiyle ver.
 
 ## Ateşman puanı
@@ -216,7 +217,7 @@ Betik yoksa ya da son okumada bu soruları sor:
 7. "Biraz", "uygun şekilde" gibi belirsiz nicelik kaldı mı? (K5)
 8. Uyarılar adımdan önce mi ve komutla mı başlıyor? (T5, U2)
 9. Yapay zeka kalıbı kaldı mı? (Y1-Y7)
-10. Kaynaktaki her sayı, isim, koşul ve uyarı yerinde mi? Uydurma bilgi var mı?
+10. Kaynaktaki her sayı, isim, koşul ve uyarı yerinde mi? Uydurma bilgi var mı? (B4)
 11. Olumsuzluk ve ihtiyat korundu mu? "Açmayın" "açın", "olabilir" "olur" olmadı mı? (B1, B2)
 12. Yer tutucu kaldı mı? Kaldıysa kullanıcıya soruldu mu? (B3)
 
@@ -226,10 +227,8 @@ Betik yoksa ya da son okumada bu soruları sor:
 - `references/yapay-zeka-kaliplari.md`: Türkçe yapay zeka kalıpları, örnek ve düzeltmeleriyle. Sadeleştirme ve denetleme görevinde oku.
 - `references/ornekler.md`: metin türüne göre önce ve sonra örnekleri. Yeni bir türde yazarken oku.
 - `references/proje-sozlugu.md`: büyüklük kademeleri, proje sözlüğü şablonu ve karşılaştırma raporunun okunuşu. Orta ve büyük işte oku.
-- `scripts/denetle.py`: denetim betiği. Birden çok dosya alır. `--json` ile makine okur çıktı verir. `--tur talimat|aciklama|yazisma` metin türünü seçer. HATA bulursa 1 ile çıkar. `--fail-on uyari` eklenirse UYARI için de 1 ile çıkar. `--sapka-izin` H2 kuralını kapatır; yalnız şapkalı alıntı içeren metinde kullan. HATA kuralları: H1 ve H2. İngilizce cümleleri ve `<!-- denetle: ... -->` yorumuyla susturulan bulguları atlar.
-- `scripts/cikar.py`: aday terimleri, eşanlamlı şüphesini, kısaltmaları, değerleri ve uyarıları çıkarır. `--karsilastir` ile kaynak ve sade metni karşılaştırır. Olumsuzluk, zorunluluk, olasılık ve yer tutucuları da karşılaştırır. Eksik değer, birim farkı, eksik uyarı ya da azalan olumsuzluk bulursa 1 ile çıkar.
+- `scripts/denetle.py`: denetim betiği (adım 5 ve 6). Birden çok dosya alır. `--json` makine okur çıktı verir. HATA bulursa 1 ile çıkar, `--fail-on uyari` ile UYARI için de. `--sapka-izin` H2'yi kapatır; yalnız şapkalı alıntı içeren metinde kullan. HATA kuralları: H1 ve H2.
+- `scripts/cikar.py`: terim ve değer çıkarır (adım 3), kaynak ile sade metni karşılaştırır (adım 7). Eksik değer, birim farkı, eksik uyarı ya da azalan olumsuzluk bulursa 1 ile çıkar.
 - `scripts/ortak.py`: iki betiğin ortak parçaları. Tek başına çalıştırılmaz.
-
-İki betik de yalnız Python 3 standart kütüphanesini kullanır.
 
 Ekip kendi terimlerini `references/sozluk.md` içindeki "Kurum terimleri" tablosuna ekleyebilir. Betik, başlığı "Kaçın" ile başlayan tüm tabloları okur.

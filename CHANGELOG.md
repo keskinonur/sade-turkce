@@ -1,5 +1,23 @@
 # Değişiklik geçmişi
 
+## 1.2.2
+
+Eval turu 1'de model bir biçim kuralına uymak için bilgi uydurdu. Bu sürüm bilgi koruma kurallarını biçim kurallarının önüne koyar.
+
+### Eklendi
+
+- B4: B kuralları biçim kurallarından önce gelir. Uydurma bilgiyi "Kontrol et" bölümünde sormak yetmez, metinden de çıkar.
+- `cikar.py --karsilastir` birinci çoğul şahsı sayar: "-acağız", "-ıyoruz", "-dık", "-ırız", "-ımız", "biz". Sade metinde kaynaktan fazlaysa UYARI verir.
+- Senaryo: `edilgen-ozne-uydurulmaz`. İşi yapanı kaynak söylemiyorsa özne eklenmez.
+- `sapkali-harf-kullanilmaz` senaryosuna iki ölçüt: "karlılık" başka kavrama dönmez, özne eklenmez.
+
+### Değişti
+
+- H2: Bağlam anlamı açıyorsa yalnız şapka kalkar. Kelime yalnız anlam gerçekten karışıyorsa değişir ve aynı kavramı söyler. "Kar yerine kazanç" örneği kaldırıldı.
+- C3: İşi yapanı kaynak söylemiyorsa cümle edilgen kalır ya da `[EKSİK: kim?]` alır.
+- U3: Kaynakta somut önlem yoksa komutun yerine yer tutucu gelir.
+- SKILL.md boyu korundu. Betik açıklamaları kısaldı, iş akışını tekrar eden cümleler çıktı.
+
 ## 1.2.1
 
 - Skill senaryoları repo kökündeki `evals/` klasörüne taşındı. `claude plugin eval` senaryoların `skills/` altında durmasına izin vermiyor.
