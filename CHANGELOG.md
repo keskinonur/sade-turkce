@@ -1,5 +1,10 @@
 # Değişiklik geçmişi
 
+## 1.2.1
+
+- Skill senaryoları repo kökündeki `evals/` klasörüne taşındı. `claude plugin eval` senaryoların `skills/` altında durmasına izin vermiyor.
+- `evals/results/` klasörü git dışında tutulur.
+
 ## 1.2.0
 
 ### Eklendi
@@ -15,7 +20,7 @@
 - C1: art arda beş çok kısa cümle (telgraf metni).
 - U1: uyarı seviyesi ile kip arasındaki bağ.
 - Y10: ikame tiki. Y1'e kılık değiştirmiş karşıtlık notu.
-- Skill senaryoları (`skills/sade-turkce/evals/`).
+- Skill senaryoları.
 - Tek dosya sürümü: her sürümde Releases sayfasında `sade-turkce-tam.md`.
 
 ### Değişti

@@ -183,7 +183,7 @@ Değişiklikten sonra testleri çalıştırın:
 python3 -m unittest discover -s tests -v
 ```
 
-Betik testleri yalnız betikleri sınar. Skill'in davranışını sınayan senaryolar `skills/sade-turkce/evals/` altındadır. Örneğin bir senaryo, modelin eksik bir tork değerini uydurmadığını denetler. Claude Code ile çalıştırmak için skill klasöründe `claude plugin eval . --allow-tools Write,Edit,Bash` komutunu kullanın. Bu komut gerçek model çağrısı yapar ve ücretlidir.
+Betik testleri yalnız betikleri sınar. Skill'in davranışını sınayan senaryolar `evals/` altındadır. Örneğin bir senaryo, modelin eksik bir tork değerini uydurmadığını denetler. Claude Code ile çalıştırmak için repo klasöründe `claude plugin eval . --allow-tools Write,Edit,Bash` komutunu kullanın. Bu komut gerçek model çağrısı yapar ve ücretlidir.
 
 Değişiklik geçmişi [CHANGELOG.md](CHANGELOG.md) dosyasındadır.
 

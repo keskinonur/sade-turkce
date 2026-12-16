@@ -21,3 +21,6 @@ Thumbs.db
 
 # Claude Code yerel ayarları
 .claude/settings.local.json
+
+# claude plugin eval sonuçları
+evals/results/

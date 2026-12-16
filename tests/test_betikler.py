@@ -548,7 +548,7 @@ class DagitimTesti(unittest.TestCase):
         self.assertIn(f"tek dosya sürümü {surum}", metin)
 
     def test_senaryolar_bicimde(self):
-        durumlar = [d for d in (SKILL / "evals").iterdir() if d.is_dir()]
+        durumlar = [d for d in (KOK / "evals").iterdir() if d.is_dir() and d.name != "results"]
         self.assertGreaterEqual(len(durumlar), 4)
         for d in durumlar:
             self.assertRegex(d.name, r"^[a-z][a-z0-9-]*$")
