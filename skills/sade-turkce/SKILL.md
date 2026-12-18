@@ -19,6 +19,8 @@ Sade metin bilgi kaybetmez. Sayı, birim, tolerans, isim ve teknik terim aynen k
 2. "Ne değişti": en fazla 5 kısa madde.
 3. "Kontrol et": anlamı belirsiz kalan yerler, eksik sayı ya da ölçüt. Böyle bir yer yoksa bu bölümü yazma.
 
+Yanıta sade metinle başla. Betik sonucunu ve Ateşman puanını sade metnin önüne yazma. Gerekiyorsa "Ne değişti" bölümünde bir madde yap.
+
 **Denetle.** Kullanıcı metne bakılmasını ister ama yeniden yazım istemez ("kontrol et", "okunur mu", "yapay zeka kokuyor mu"). Her bulgu için kural kodunu, metinden kısa alıntıyı ve kısa bir düzeltme yaz. Ateşman puanını ver. Sonda sadeleştirmeyi öner. Metni yeniden yazma.
 
 ## Başlamadan önce
@@ -42,7 +44,7 @@ Kural kodları denetim raporunda kullanılır.
 - **H1.** Türk alfabesinin 29 harfini eksiksiz kullan. `ç ğ ı İ ö ş ü` her zaman doğru yazılır. "icin", "degil", "sicaklik" gibi ASCII yazım hatadır.
 - **H2.** Şapkalı harf (`â`, `î`, `û`) kullanma: kağıt, kar, hala, lazım, rüzgar, dükkan, mekan. TDK ve ona uyan araçlar bazı kelimelerde şapka ister. Bu kılavuz istemez, çünkü okur bu harfleri gündelik hayatta yazmaz. Bağlam anlamı açıyorsa yalnız şapkayı kaldır: "karlılık raporu", "hala bekliyor". Anlam gerçekten karışıyorsa kelimeyi değiştir. Yeni kelime aynı kavramı söylesin: "karlılık" "kazanç" olmaz (B4). Bu skill'de H2 her zaman geçerlidir.
 - **H3.** `q`, `w`, `x` yalnız özel isim, marka, birim, kod ve formülde olur: Wi-Fi, X ekseni, QR kod. Türkçe kelimede olmaz: "ekspres", "taksi".
-- **H4.** Kısaltma ve özel isme gelen eki kesme işaretiyle ayır. Eki okunuşa göre seç: PLC'ye, CNC'de, MND'nin.
+- **H4.** Kısaltma ve özel isme gelen eki kesme işaretiyle ayır. Eki okunuşa göre seç: PLC'ye, CNC'de, TSE'nin.
 - **H5.** Ölçü, miktar, adım ve teknik değerleri rakamla yaz. Düz anlatımda geçen küçük sayılar yazıyla kalabilir: "iki okur", "üç görev". Ondalık için virgül, binlik için nokta kullan: 3,5 mm, 1.200 adet. Sayı ile birim arasında boşluk bırak: 24 V, 80 °C. Yüzde işareti sayının önüne gelir: %5. Tarih: 11.12.2026.
 - **H6.** Uzun tire kullanma. Yerine nokta, virgül ya da iki nokta koy. Sayı aralığında kısa çizgi kullan: 10-20, 09.30-10.30. Düz tırnak kullan.
 - **H7.** "ve", "veya", "yahut" önüne virgül koyma: "elma, armut ve muz". Bu bir TDK kuralıdır.
@@ -59,7 +61,7 @@ Kural kodları denetim raporunda kullanılır.
 
 ### C. Cümle
 
-- **C1. Cümle kısa olsun.** Talimat cümlesi en fazla 15 kelime. Açıklama cümlesi en fazla 20 kelime. Ortalama 10 ile 12 kelime iyidir. Metni telgraf gibi kesme. Amaç her cümleyi 5 kelimeye indirmek olmasın. Art arda gelen çok kısa cümleler okuru yorar. Bağlı iki bilgiyi "ve", "çünkü", "bu yüzden" ile bağla.
+- **C1. Cümle kısa olsun, ama telgraf gibi olmasın.** Talimat cümlesi en fazla 15 kelime. Açıklama cümlesi en fazla 20 kelime. Açıklama ve yazışmada ortalama 8 ile 12 kelime iyidir. Ortalama 7 kelimenin altına inerse metin telgraf gibi okunur. Art arda üç kısa cümle (5 kelime ya da daha az) yazma. Bağlı iki bilgiyi "ve", "çünkü", "bu yüzden" ile bağla. Talimat adımları bu tabana girmez.
 - **C2. Bir cümlede bir bilgi ya da bir iş olsun.**
 - **C3. Etken çatı kullan, işi yapanı söyle.** "Vana operatör tarafından kapatılır" yerine "Operatör vanayı kapatır" yaz. Talimatta edilgen hiç kullanma. Açıklamada işi yapan önemsizse edilgen kullanabilirsin: "Parça 80 °C'ye ısıtılır." "Tarafından" Türkçenin kendi yapısıdır. Açıklamada işi yapanı vurgulamak gerekiyorsa kalabilir: "Rapor kalite bölümü tarafından onaylanır." Yazarın kendi kurumu işi yapıyorsa etken kur: "Ekibimiz tarafından gerçekleştirilmiştir" yerine "Ekibimiz yaptı". Kaynak işi yapanı söylemiyorsa özne uydurma (B4). Edilgen bırak ya da `[EKSİK: kim?]` koy.
 - **C4. Bürokratik kip kullanma.** "-mektedir", "-maktadır", "-mekte olup", "-miştir" yerine geniş zaman, şimdiki zaman ya da "-di" kullan. "Sistem veri toplamaktadır" yerine "Sistem veri toplar" yaz.
@@ -99,6 +101,17 @@ Kural kodları denetim raporunda kullanılır.
 - **P3. Başlık içeriği adlandırsın.** "Kurulum" iyi bir başlıktır. "Yolculuk başlıyor" kötü bir başlıktır.
 - **P4. Listeyi yalnız sıralı ya da paralel öğe için kullan.** İki cümlelik bilgi düz yazı kalsın.
 - **P5. Süs kullanma.** Emoji, cümle ortasında kalın yazı ve süs olarak kalın etiket kullanma. Yapay zeka metinlerindeki `**Hız:** ...` biçimi süstür. Kural kodu, terim adı ve uyarı seviyesi gibi okurun aradığı başlıklar kalın olabilir.
+
+### N. Ton
+
+Açıklama ve yazışmayı bir insan okur. Metin sakin ve yapıcı olsun. Bu kurallar bilgi eklemez, cümlenin tonunu ayarlar (B4).
+
+- **N1. Önce amacı yaz.** Okurun alanındaki bir sorunu yazıyorsan, selamdan sonraki ilk cümle ortak amacı söylesin: "Hat 3'teki robotu yeniden üretime almak istiyoruz." Veri bu cümleden sonra gelir. Amacı kaynaktan çıkar: sorular ve istekler çoğu zaman amacı gösterir. Çıkaramıyorsan uydurma, "Kontrol et" bölümünde sor.
+- **N2. Soruyu suçlama gibi kurma.** "Robot neden kullanılmadı?" okura hesap sorar. Engeli sor: "Robotu kullanmayı zorlaştıran bir şey var mı?" Veriyi ortak bir bulgu olarak ver. Konu satırı da suçlama gibi okunmasın: "Robot bir aydır çalışmıyor" yerine "Hat 3 robotunun kullanımı".
+- **N3. Gerekçeyi bir kez yaz.** Bir isteğin ya da kuralın nedenini "çünkü" ile bir kez söyle. Neden kaynakta yoksa uydurma.
+- **N4. Nezaketi silme.** Yazışmada istek cümlesi "lütfen" ya da soru biçimi alabilir: "Eksik kişinin adını iletir misiniz?" Selam, teşekkür ve kapanış kalır. Uyarıda "lütfen" kullanma (U3).
+- **N5. Kurum kendinden "biz" diye söz edebilir.** Kaynak "Şirketimiz" ya da "Firmamız" diyorsa "biz" yazmak özne uydurmak değildir. Kaynakta kurum yoksa "biz" ekleme (C3, B4).
+- **N6. Vurguyu artırma.** Kaynaktaki "kesinlikle" ve "asla" kalır (B1, B2). Yeni "kesinlikle", büyük harfli kelime ya da ünlem ekleme. Kaynakta olmayan söz de verme: "En kısa sürede döneriz" bir taahhüttür.
 
 ### Y. Yapay zeka kalıpları
 
@@ -146,7 +159,7 @@ Sadeleştirirken bilgi silme, bilgi de ekleme. Yeni sayı, örnek, tarih ya da a
    python3 <skill-klasörü>/scripts/denetle.py metin.md
    echo "Metin." | python3 <skill-klasörü>/scripts/denetle.py -
    ```
-   Betik harf, kelime, cümle ve yapay zeka kalıbı kurallarını denetler. Ateşman puanını da hesaplar. İngilizce cümleleri atlar. Proje sözlüğü varsa `--sozluk terimler.md` ekle. Metnin tamamı talimatsa `--tur talimat`, açıklama ya da yazışmaysa `--tur aciklama` ya da `--tur yazisma` ekle.
+   Betik harf, kelime, cümle ve yapay zeka kalıbı kurallarını denetler. Açıklama ve yazışmada telgraf gibi metni ve suçlama gibi soruyu da bulur (C1, N2). Ateşman puanını da hesaplar. İngilizce cümleleri atlar. Proje sözlüğü varsa `--sozluk terimler.md` ekle. Metnin tamamı talimatsa `--tur talimat`, açıklama ya da yazışmaysa `--tur aciklama` ya da `--tur yazisma` ekle.
 6. Betiğin her bulgusunu metinde kontrol et. Betik kesin karar vermez. Örneğin "-ıp" ile biten bir ismi zarf-fiil sanabilir. Gerçek sorunu düzelt, yanlış alarmı geç. Aynı yanlış alarm her denetimde çıkıyorsa satırın üstüne bir yorum koy: `<!-- denetle: sonraki-satır C6 -->`. Bir bölüm için `<!-- denetle: kapat C6 -->` ve `<!-- denetle: aç C6 -->` kullan. Betik çalışmıyorsa aşağıdaki kontrol listesini elle uygula.
 7. Bilgiyi karşılaştır. Sadeleştirmede kaynak ve sade metni iki dosyaya yaz ve karşılaştır:
    ```
@@ -220,6 +233,7 @@ Betik yoksa ya da son okumada bu soruları sor:
 10. Kaynaktaki her sayı, isim, koşul ve uyarı yerinde mi? Uydurma bilgi var mı? (B4)
 11. Olumsuzluk ve ihtiyat korundu mu? "Açmayın" "açın", "olabilir" "olur" olmadı mı? (B1, B2)
 12. Yer tutucu kaldı mı? Kaldıysa kullanıcıya soruldu mu? (B3)
+13. Açıklama ve yazışma telgraf gibi mi okunuyor? Soru suçlama gibi mi? Amaç, gerekçe ve nezaket yerinde mi? (C1, N1-N6)
 
 ## Ek dosyalar
 

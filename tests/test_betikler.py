@@ -357,7 +357,7 @@ class DenetimKurallariTesti(unittest.TestCase):
         self.assertEqual([b["alinti"] for b in bulgular], ["en son teknoloji"])
 
     def test_kisaltmada_cumle_bolunmez(self):
-        for metin in ("T.C. Sanayi Bakanlığı izin verdi.", "Firma MND A.Ş. Manisa tesisinde üretir.",
+        for metin in ("T.C. Sanayi Bakanlığı izin verdi.", "Firma ABC A.Ş. Bursa tesisinde üretir.",
                       "Sorumlu kişi Uzm. Ayşe Yılmaz oldu.", "Adres Atatürk Cad. Çiçek Sok. Numara beş.",
                       "Arama için Tel. Hattı açık."):
             self.assertEqual(denetle_metin(metin)[2]["cumle"], 1, metin)
@@ -499,6 +499,163 @@ class BirinciCogulTesti(unittest.TestCase):
         self.assertNotIn("B4", rapor)
 
 
+class UzunMetinTesti(unittest.TestCase):
+    """cikar.py: eval turu 3'te uzun metinde görülen yanlış alarmlar."""
+
+    def test_tekil_olumsuz_emir(self):
+        kod, rapor = karsilastir_metin("Ekipmanı kullanırken telefon kullanma.\n", "Telefon kullanın.\n")
+        self.assertEqual(kod, 1, rapor)
+        self.assertIn("[HATA] B2", rapor)
+        kod, rapor = karsilastir_metin("Ekipmanı kullanırken telefon kullanma.\n", "Telefon kullanmayın.\n")
+        self.assertNotIn("B2", rapor)
+
+    def test_baslik_ve_cumle_ici_isim_olumsuz_degil(self):
+        kod, rapor = karsilastir_metin("## Depolama\n\nYükü yüksekte taşıma, devrilmeye yol açabilir.\n",
+                                       "## Saklama\n\nYükü yüksekte taşımak devrilmeye yol açabilir.\n")
+        self.assertNotIn("B2", rapor)
+
+    def test_meyiz_olumsuzluktur(self):
+        kod, rapor = karsilastir_metin("Eldiven kullanımı önerilmez.\n", "Eldiven kullanmanızı önermeyiz.\n")
+        self.assertNotIn("B2", rapor)
+
+    def test_yeni_birimler(self):
+        for kaynak, sade in (("Besleme 20 m/min.", "Besleme 20 m/dk."), ("Kuvvet 150 gr/cm.", "Kuvvet 150 g/cm."),
+                             ("Güç 4,1 Kw.", "Güç 4,1 kW.")):
+            kod, rapor = karsilastir_metin(kaynak + "\n", sade + "\n")
+            self.assertEqual(kod, 0, rapor)
+            self.assertNotIn("birim", rapor, kaynak)
+
+    def test_bolum_numarasi_deger_degil(self):
+        kod, rapor = karsilastir_metin("4.1 Depolama\n\nBu talimatın 4.1, 4.2 ve 4.3 maddelerinde yazar.\n\n"
+                                       "2.5 mm boşluk bırakın.\n",
+                                       "Depolama\n\nKurallar yukarıda yazar.\n\n2,5 mm boşluk bırakın.\n")
+        self.assertEqual(kod, 0, rapor)
+        self.assertIn("Eksik değer yok.", rapor)
+        kod, rapor = karsilastir_metin("Bkz. Taşıma Talimatı (ÖRN-07-02). Model KX-200.\n", "Bkz. Taşıma Talimatı.\n")
+        self.assertIn("Eksik değer yok.", rapor)
+        kod, rapor = karsilastir_metin("1.200 adet parça geldi.\n", "Parça geldi.\n")
+        self.assertIn("[HATA] 1.200 adet", rapor)
+
+
+class YanlisAlarmSinifiTesti(unittest.TestCase):
+    """cikar.py: dış metinlerde görülen yanlış alarm sınıfları. Örnekler o metinlerden alınmadı."""
+
+    def isaretler(self, metin):
+        sys.path.insert(0, str(BETIK))
+        try:
+            import cikar
+        finally:
+            sys.path.pop(0)
+        return cikar.anlam_isaretleri(metin)
+
+    def test_dar_unlu_uyumu(self):
+        for metin in ("Makbuz kasada.", "Belge mahfuz tutulur."):
+            self.assertEqual(self.isaretler(metin)["birinci çoğul"], [], metin)
+        for metin in ("Hattı durdurduk.", "Raporu yazıyoruz.", "Hattımızda duruş var.", "Vanayı kapatmalıyız."):
+            self.assertTrue(self.isaretler(metin)["birinci çoğul"], metin)
+
+    def test_dik_sifat_fiil(self):
+        self.assertEqual(self.isaretler("Görülmedik bir arıza çıktı.")["birinci çoğul"], [])
+        self.assertEqual(self.isaretler("Bilindik yöntem işe yaradı.")["birinci çoğul"], [])
+        self.assertEqual(self.isaretler("Vanayı kontrol ettik ve onayladık.")["birinci çoğul"],
+                         ["ettik", "onayladık"])
+        self.assertEqual(self.isaretler("Bu testi biz yapmadık, ekip yaptı.")["birinci çoğul"], ["biz", "yapmadık"])
+
+    def test_madir_olumsuz_degil(self):
+        self.assertEqual(self.isaretler("Son adım bir boşaltmadır.")["olumsuzluk"], [])
+        self.assertEqual(self.isaretler("Teknisyen parçayı yerine takmadı.")["olumsuzluk"], ["takmadı"])
+
+    def test_siniz_emir_degil(self):
+        for metin in ("Sonucu ekranda görebilirsiniz.", "Parçayı rafta bulursunuz.", "Siz bunu yapıyorsunuz."):
+            self.assertEqual(self.isaretler(metin)["zorunluluk"], [], metin)
+        for metin in ("Kırmızı düğmeye basınız.", "Fazla kabloyu kesiniz."):
+            self.assertTrue(self.isaretler(metin)["zorunluluk"], metin)
+
+    def test_tirnakla_kapanan_cumle(self):
+        bulunan = self.isaretler('Şöyle yazın: "Kapağı açın." Motor ısınabilir.')
+        self.assertEqual(bulunan["zorunluluk"], ["açın"])
+        self.assertEqual(bulunan["olasılık"], ["ısınabilir"])
+
+    def test_liste_etiketi_ve_madde_basligi(self):
+        kod, rapor = karsilastir_metin("(2) Bakımcı vanayı kapatır.\n\n4-B) Pompa bakımı\n\n3.2.A) Elektrik bakımı\n\n"
+                                       "MADDE 12 – Bölüm 6 bu konuyu anlatır.\n",
+                                       "Bakımcı vanayı kapatır.\n\nPompa bakımı\n\nElektrik bakımı\n\n"
+                                       "Bu konu aşağıda anlatılır.\n")
+        self.assertIn("Eksik değer yok.", rapor)
+        kod, rapor = karsilastir_metin("3- 5 mm boşluk bırakın.\n", "Boşluk bırakın.\n")
+        self.assertIn("[HATA] 3 mm", rapor)  # Satır başındaki aralık liste etiketi sayılmaz.
+        self.assertIn("[HATA] 5 mm", rapor)
+
+    def test_egik_cizgili_tarih(self):
+        kod, rapor = karsilastir_metin("Son kontrol 03/05/2019 tarihinde yapıldı.\n",
+                                       "Son kontrol 03.05.2019 tarihinde yapıldı.\n")
+        self.assertIn("Eksik değer yok.", rapor)
+
+
+class TonTesti(unittest.TestCase):
+    """Telgraf metni tabanı (C1) ve suçlama gibi soru (N2)."""
+
+    TELGRAF = ("Merhaba,\n\nHat durdu. Sensör arızalı. Parça geldi. Yarın takılır. "
+               "Test yapılır. Sonra açılır.\n\nTeşekkürler")
+    BAGLI = ("Merhaba,\n\nHat sabah durdu, çünkü sensör arızalandı. Yeni parça geldi ve yarın "
+             "takılacak. Parçayı taktıktan sonra testi yapacağız ve hattı yeniden açacağız. Test iki saat sürer "
+             "ve bakım ekibi sonucu size yazar. Sonuç olumluysa hat öğleden sonra çalışır.\n\nTeşekkürler")
+
+    def c1_ortalama(self, metin, *secenekler):
+        _, bulgular, ozet = denetle_metin(metin, *secenekler)
+        return [b["seviye"] for b in bulgular if b["kod"] == "C1" and b["alinti"].startswith("ortalama")], ozet
+
+    def test_telgraf_yazisma_uyari(self):
+        self.assertEqual(self.c1_ortalama(self.TELGRAF, "--tur", "yazisma")[0], ["UYARI"])
+        self.assertEqual(self.c1_ortalama(self.TELGRAF)[0], ["BİLGİ"])
+        self.assertEqual(self.c1_ortalama(self.TELGRAF, "--tur", "talimat")[0], [])
+
+    def test_bagli_metin_temiz(self):
+        seviyeler, ozet = self.c1_ortalama(self.BAGLI, "--tur", "yazisma")
+        self.assertEqual(seviyeler, [])
+        self.assertGreaterEqual(ozet["paragraf_ortalama"], 7)
+
+    def test_selam_ve_kapanis_ortalamaya_girmez(self):
+        _, ozet = self.c1_ortalama(self.BAGLI, "--tur", "yazisma")
+        _, ozet2 = self.c1_ortalama(self.BAGLI.replace("Merhaba,\n\n", "").replace("\n\nTeşekkürler", ""),
+                                    "--tur", "yazisma")
+        self.assertEqual(ozet["paragraf_ortalama"], ozet2["paragraf_ortalama"])
+
+    def test_art_arda_uc_kisa_cumle(self):
+        metin = "Uzun bir açıklama cümlesi burada yer alıyor ve konuyu anlatıyor. Hat durdu. Sensör bozuk. Parça yok."
+        _, bulgular, _ = denetle_metin(metin, "--tur", "yazisma")
+        self.assertIn("UYARI", [b["seviye"] for b in bulgular if b["kod"] == "C1" and "Art arda" in b["mesaj"]])
+        _, bulgular, _ = denetle_metin(metin)
+        self.assertNotIn("UYARI", [b["seviye"] for b in bulgular if b["kod"] == "C1"])
+
+    def test_suclayici_soru(self):
+        def n2(metin, *secenekler):
+            return [b["kod"] for b in denetle_metin(metin, *secenekler)[1] if b["kod"] == "N2"]
+        for soru in ("Robot neden kullanılmadı?", "Kamera neden kullanılmamaktadır?",
+                     "Neden gelmediniz?", "Neden haber vermiyorsunuz?"):
+            self.assertEqual(n2(soru, "--tur", "yazisma"), ["N2"], soru)
+        for soru in ("Bu neden oluyor?", "Motor neden çalışmıyor?", "Sensör neden ölçmüyor?",
+                     "Robotu kullanmayı zorlaştıran bir şey var mı?", "Robot neden kullanılmadı, bilmiyorum."):
+            self.assertEqual(n2(soru, "--tur", "yazisma"), [], soru)
+        self.assertEqual(n2("Robot neden kullanılmadı?"), [])
+        self.assertEqual(n2("Robot neden kullanılmadı?", "--tur", "talimat"), [])
+
+    def test_engel_sorusu_b2_hatasi_vermez(self):
+        kaynak = "Konu: Robot kullanılmıyor\n\nRobot 3 gündür duruyor. Robot neden kullanılmadı?\n"
+        sade = "Konu: Robotun kullanımı\n\nRobot 3 gündür duruyor. Robotu kullanmayı zorlaştıran bir şey var mı?\n"
+        kod, rapor = karsilastir_metin(kaynak, sade)
+        self.assertEqual(kod, 0, rapor)
+        self.assertIn("[UYARI] B2 Olumsuz soru azaldı", rapor)
+        self.assertNotIn("[HATA] B2", rapor)
+
+    def test_soru_disi_olumsuzluk_yine_hata(self):
+        kaynak = "Kapağı açmayın. Robot neden kullanılmadı?\n"
+        sade = "Kapağı açın. Robot neden kullanılmadı?\n"
+        kod, rapor = karsilastir_metin(kaynak, sade)
+        self.assertEqual(kod, 1, rapor)
+        self.assertIn("[HATA] B2", rapor)
+
+
 class SurumBirIkiTesti(unittest.TestCase):
     """denetle.py: v1.2.0 kuralları."""
 
@@ -597,6 +754,30 @@ class DagitimTesti(unittest.TestCase):
             self.assertTrue(graderlar, d.name)
             for g in graderlar:
                 self.assertTrue(g.read_text(encoding="utf-8").startswith("---\ntype: llm\n"), g.name)
+
+    def test_eval_karsilastir(self):
+        def kosu(yanit):
+            olay = {"type": "assistant", "message": {"content": [{"type": "text", "text": yanit}]}}
+            return {"graders": [{"evidence": json.dumps(olay, ensure_ascii=False)}]}
+        veri = {"cases": [{"name": "ornek", "promptMarkdown": 'Sadeleştir: "Cıvatayı 45 Nm ile sıkın. Kapağı açmayın."',
+                           "arms": {"with": [kosu("**Sade metin**\n\n> Cıvatayı 45 Nm ile sıkın. Kapağı açmayın.\n\n"
+                                                  "**Ne değişti**\n- 10 mm yazdım.")],
+                                    "without": [kosu("Cıvatayı sıkın. Kapağı açın.")]}}]}
+        with tempfile.TemporaryDirectory() as klasor:
+            dosya = Path(klasor) / "tur.json"
+            dosya.write_text(json.dumps(veri, ensure_ascii=False), encoding="utf-8")
+            sonuc = subprocess.run([sys.executable, str(KOK / "araclar" / "eval_karsilastir.py"), str(dosya)],
+                                   capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(sonuc.returncode, 0, sonuc.stderr)
+        self.assertIn("| ornek | skill'li | 0 | 0 |", sonuc.stdout)
+        self.assertIn("| ornek | skill'siz | 2 |", sonuc.stdout)
+        sys.path.insert(0, str(KOK / "araclar"))
+        try:
+            from eval_karsilastir import sade_metin
+        finally:
+            sys.path.pop(0)
+        self.assertEqual(sade_metin("Bitti. Ateşman 71.\n\n---\n\nUzun sade metin burada duruyor.\n\n---\n\n"
+                                    "**Ne değişti**\n- x"), "Uzun sade metin burada duruyor.")
 
     def test_zip_senaryo_icermez(self):
         ci = (KOK / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: eposta-ton-sakin
+expected_outcome: |
+  Sorun bildiren sert bir e-posta sadeleşince sakin ve yapıcı okunur. Sorular suçlamaz, veriler korunur, yeni söz, tarih ya da neden eklenmez.

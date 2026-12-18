@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: forklift-uyari-ve-yasak
+expected_outcome: |
+  Uzun bir kullanım talimatında uyarı seviyesi doğru seçilir, yasaklar ve istisnalar korunur, kaynakta olmayan önlem ya da sayı eklenmez.

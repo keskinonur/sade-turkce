@@ -1,5 +1,33 @@
 # Değişiklik geçmişi
 
+## 1.2.3
+
+Çıktıyı okuyanlar metni "robot gibi" ve "sert" buldu. Ölçüm, sertliğin cümle boyundan değil, çerçeveden geldiğini gösterdi: suçlayan konu satırı, "neden yapılmadı?" sorusu, amacı olmayan veri listesi. Bu sürüm ton kurallarını ekler.
+
+### Eklendi
+
+- N kuralları (ton):
+  - N1: önce amaç.
+  - N2: suçlamayan soru, tarafsız konu satırı.
+  - N3: gerekçe bir kez.
+  - N4: nezaket kalır.
+  - N5: kaynak "Şirketimiz" diyorsa "biz" yazılabilir.
+  - N6: vurgu ve söz eklenmez.
+- `denetle.py` açıklama ve yazışmada suçlama gibi okunan soruyu UYARI N2 olarak gösterir: "Robot neden kullanılmadı?". "Motor neden çalışmıyor?" gibi arıza sorusu geçer.
+- `denetle.py` telgraf metnini bulur. Açıklama ve yazışmada düz yazı ortalaması 7 kelimenin altındaysa UYARI C1 verir. Art arda üç kısa cümle de UYARI alır. Selam ve kapanış satırları sayılmaz. Talimat adımları bu denetime girmez.
+- `ornekler.md`: sorun bildiren e-posta örneği.
+- Senaryolar: `eposta-ton-sakin`, `macun-urun-degerleri`, `forklift-uyari-ve-yasak`.
+- `evals-yargic/`: kararı bilinen çıktılarla yargıç ölçütlerini sınayan vakalar.
+- `araclar/eval_karsilastir.py`: eval sonuçlarını yargıçtan bağımsız olarak `cikar.py` ile karşılaştırır ve ortalama cümle boyunu verir.
+
+### Değişti
+
+- C1: Cümle kısa olsun, ama telgraf gibi olmasın. Açıklama ve yazışmada ortalama 8 ile 12 kelime iyidir. Bağlı iki bilgi "ve", "çünkü", "bu yüzden" ile bağlanır.
+- Sadeleştir: yanıt sade metinle başlar. Betik sonucu ve Ateşman puanı gerekirse "Ne değişti" bölümüne gider.
+- `cikar.py --karsilastir`: olumsuzluk yalnız soru cümlelerinde azaldıysa HATA yerine UYARI verir. E-posta konu satırı başlık gibi sayılır.
+- `cikar.py` daha az yanlış alarm verir: bölüm numarası ve atfı ("4.1 ve 4.2 maddelerinde"), madde numarası, belge ve parça kodu ("KX-200") değer sayılmaz. "03/05/2019" tek tarihtir. "min", "gr" ve "Kw" birim olarak tanınır. "Kullanma." gibi tekil olumsuz emir sayılır. "görebilirsiniz" emir, "beklenmedik" birinci çoğul sayılmaz.
+- Ölçütler: yeni değer ve özne ölçütleri yalnız sade metne bakar. "Kontrol et" bölümündeki sorular uydurma sayılmaz.
+
 ## 1.2.2
 
 Eval turu 1'de model bir biçim kuralına uymak için bilgi uydurdu. Bu sürüm bilgi koruma kurallarını biçim kurallarının önüne koyar.

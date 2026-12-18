@@ -63,7 +63,7 @@ BIRIM_KANONIK = {
     "dakika": "dk", "saniye": "sn", "s": "sn", "h": "saat", "volt": "V", "amper": "A",
     "watt": "W", "newton": "N", "kere": "kez", "defa": "kez", "tane": "adet", "lx": "lux",
     "rpm": "d/dk", "dev/dk": "d/dk", "devir/dk": "d/dk", "devir/dakika": "d/dk", "kB": "KB",
-    "€": "EUR", "$": "USD", "₺": "TL",
+    "€": "EUR", "$": "USD", "₺": "TL", "min": "dk", "gr": "g", "Kw": "kW",
 }
 # Düşmesi bilgi kaybı sayılmayan birimler: "5 adet vuruş" yerine "5 vuruş" yazılabilir.
 SAYAC_BIRIMLER = {"adet"}
@@ -92,6 +92,10 @@ ARALIK_RE = re.compile(r"\s?(?:[-–—…]|\.{2,3}|ile|ila)\s?")
 KISALTMA_RE = re.compile(rf"(?<![^\W_])[{BUYUK}][{BUYUK}0-9]+(?:[-/][{BUYUK}0-9]+)*(?![^\W_])")
 OZEL_ISIM_RE = re.compile(rf"(?<=[^\s.!?:;(\"“]\s)[{BUYUK}][{KUCUK}]+(?:['’][{KUCUK}]+)?")
 ROMEN_RE = re.compile(r"[IVXLC]+")
+# Bölüm numarası ve bölüm atfı değer değildir: "4.1 Depolama", "4.1 ve 4.2 maddelerinde".
+BOLUM_NO_RE = re.compile(r"^\d{1,2}(?:\.\d{1,2})+\.?(?:\s+|[^\W\d_]-?\)\s*)")
+BOLUM_ATIF_RE = re.compile(r"(?:\s*(?:,|ve|ile|veya|-|–)\s*\d{1,2}(?:\.\d{1,2})+)*\.?\s+(?:madde|bölüm|kısım)",
+                           re.I)
 
 # ---------------------------------------------------------------------------
 # Anlam işaretleri: olumsuzluk, zorunluluk, olasılık (B kuralları)
@@ -101,9 +105,13 @@ ROMEN_RE = re.compile(r"[IVXLC]+")
 # Fiil olumsuzluğu: açmayın, açmaz, açmadı, açmamış, açmayacak, açmamalı, açmaması, açmayan,
 # açmıyor. "-madan önce" ve "-maksızın" sayılmaz: sadeleştirmede doğal olarak değişebilirler.
 OLUMSUZ_EK_RE = re.compile(
-    r"^[^\W\d_]{2,}m[ae](?:y[ıi]n(?:[ıi]z)?|z(?:l[ae]r|s[ae]\w*|d[ıi])?|d[ıi]\w*|m[ıi]ş\w*|"
+    r"^[^\W\d_]{2,}m[ae](?:y[ıi]n(?:[ıi]z)?|y[ıi]z|z(?:l[ae]r|s[ae]\w*|d[ıi])?|d[ıi](?!r)\w*|m[ıi]ş\w*|"
     r"y[ae]c[ae][kğ]\w*|m[ae]l[ıi]\w*|m[ae]s[ıi]\w*|m[ae][kğ]\w*|y[ae]n\w*)$"
     r"|^[^\W\d_]{2,}m[ıiuü]yor\w*$")
+# "Kullanma.", "Binme." gibi tekil olumsuz emir yalnız noktayla biten cümlenin son kelimesiyse
+# sayılır. Başlıktaki ya da cümle içindeki "depolama", "taşıma" isimdir.
+OLUMSUZ_EMIR_RE = re.compile(r"^[^\W\d_]{2,}m[ae]$")
+OLUMSUZ_EMIR_DISI = {"kelime", "kademe", "şartname", "öneme", "sisteme", "probleme"}
 OLUMSUZ_KELIME = {"değil", "değildir", "değiller", "değilse", "yok", "yoktur", "hiç", "hiçbir",
                   "hiçbiri", "asla"}
 OLUMSUZ_ONEK = ("yasak",)
@@ -119,6 +127,8 @@ ZORUNLU_ONEK = ("gerek", "zorunlu", "mecbur")
 ZORUNLU_KELIME = {"şart", "şarttır", "mutlaka", "kesinlikle"}
 # Cümle sonundaki "-ın / -yın / -ınız" emir kipi de zorunluluktur: "yapılmalıdır" ile "yapın" eşittir.
 EMIR_RE = re.compile(r"^[^\W\d_]{2,}y?[ıiuü]n(?:[ıiuü]z)?$")
+# "görebilirsiniz", "yapıyorsunuz" emir değildir. "basınız", "kesiniz" emirdir.
+BILDIRME_2COGUL_RE = re.compile(r"(?:[aeıiuü]r|yor|c[ae]k|m[ıiuü]ş)s[ıiuü]n[ıiuü]z$")
 EMIR_DISI = {"için", "bütün", "ürün", "metin", "zemin", "derin", "kalın", "keskin", "sakin",
              "tahmin", "temin", "yemin", "zeytin", "engin", "ilkin", "beyin", "sonun",
              "yakın", "akın", "kadın", "altın", "satın", "dün", "gün"}
@@ -139,6 +149,12 @@ BIRINCI_COGUL_KELIME = {"biz", "bizim", "bize", "bizi", "bizde", "bizden", "bizc
 BIRINCI_COGUL_DISI = {"artık", "sandık", "fındık", "sadık", "sidik", "lojistik", "istatistik", "mistik"}
 BIRINCI_COGUL_DISI_ONEK = ("temiz", "günümüz", "optimiz", "minimiz", "maksimiz", "customiz")
 KALIN_UNLU, INCE_UNLU = set("aıou"), set("eiöü")
+# Ekteki dar ünlü önceki ünlüye uyar: a/ı→ı, e/i→i, o/u→u, ö/ü→ü. "makbuz" bu yüzden ek değildir.
+DAR_UNLU = {"a": "ı", "ı": "ı", "o": "u", "u": "u", "e": "i", "i": "i", "ö": "ü", "ü": "ü"}
+# "-DIk" hem "yaptık" (biz) hem "beklenmedik olay" (sıfat-fiil) olabilir. Fiil cümlenin sonunda
+# ya da bağlaçtan veya virgülden önce gelir.
+DIK_RE = re.compile(r"[dt][ıiuü]k$")
+DIK_SONRASI = {",", "ve", "ama", "fakat", "ancak", "çünkü", "ki", "de", "da", "ya", "yani"}
 
 
 def birinci_cogul_mu(w):
@@ -147,29 +163,49 @@ def birinci_cogul_mu(w):
     if w in BIRINCI_COGUL_DISI or w.startswith(BIRINCI_COGUL_DISI_ONEK) or not BIRINCI_COGUL_RE.match(w):
         return False
     unlu = [h for h in w if h in KALIN_UNLU or h in INCE_UNLU]
+    if len(unlu) < 2:
+        return False
+    if unlu[-1] in "ıiuü" and DAR_UNLU[unlu[-2]] != unlu[-1]:
+        return False
     return (unlu[-2] in KALIN_UNLU) == (unlu[-1] in KALIN_UNLU)
 
 YER_TUTUCU_RE = re.compile(r"\[(?:EKSİK|Eksik|eksik)\b[^\]\n]*\]")
 
 
 def anlam_isaretleri(t):
-    """Satırdaki olumsuzluk, zorunluluk, olasılık ve birinci çoğul şahıs kelimelerini döndürür."""
+    """Satırdaki olumsuzluk, zorunluluk, olasılık ve birinci çoğul şahıs kelimelerini döndürür.
+    "olumsuz soru", olumsuzluğun soru cümlesindeki kısmıdır (N2 ile engel sorusuna dönebilir)."""
     k = kucuk(t)
     for desen in Y1_DEGIL_RE:
         k = desen.sub(lambda m: m.group(1), k)
-    bulunan = {"olumsuzluk": [], "zorunluluk": [], "olasılık": [], "birinci çoğul": []}
-    for cumle in re.split(r"[.!?;](?:\s|$)", k):
-        kelimeler = [kok(w) for w in re.findall(r"[^\W\d_]+(?:['’][^\W\d_]+)?", cumle)]
+    bulunan = {"olumsuzluk": [], "olumsuz soru": [], "zorunluluk": [], "olasılık": [], "birinci çoğul": []}
+    # Cümle sonu: noktalama, ardından kapanan tırnak ya da parantez, sonra boşluk. "2.5" ve "vb.)"
+    # içindeki nokta cümleyi bölmez, ama cümlenin içinde kalır.
+    for cm in re.finditer(r"((?:[^.!?;]|[.!?;](?![\"'”’)\]]*(?:\s|$)))*)([.!?;][\"'”’)\]]*(?=\s|$)|$)", k):
+        # Nokta kelimeye bitişik olmalı: tablo ayracı " . " cümle sonu değildir.
+        cumle = cm.group(1)
+        noktali = cm.group(2)[:1] in (".", "!", ";") and cumle[-1:].strip() != ""
+        soru = cm.group(2)[:1] == "?"
+        jetonlar = re.findall(r"[^\W\d_]+(?:['’][^\W\d_]+)?|,", cumle)
+        kelimeler = [kok(w) for w in jetonlar if w != ","]
+        sonrakiler = [jetonlar[j + 1] if j + 1 < len(jetonlar) else None
+                      for j, w in enumerate(jetonlar) if w != ","]
         for i, w in enumerate(kelimeler):
-            if w in OLUMSUZ_KELIME or w.startswith(OLUMSUZ_ONEK) or OLUMSUZ_EK_RE.match(w):
+            son = i == len(kelimeler) - 1
+            if (w in OLUMSUZ_KELIME or w.startswith(OLUMSUZ_ONEK) or OLUMSUZ_EK_RE.match(w)
+                    or (son and noktali and len(kelimeler) >= 3 and OLUMSUZ_EMIR_RE.match(w)
+                        and w not in OLUMSUZ_EMIR_DISI)):
                 bulunan["olumsuzluk"].append(w)
+                if soru:
+                    bulunan["olumsuz soru"].append(w)
             if (w in ZORUNLU_KELIME or w.startswith(ZORUNLU_ONEK)
                     or (ZORUNLU_EK_RE.match(w) and w not in ZORUNLU_DISI)
-                    or (i == len(kelimeler) - 1 and EMIR_RE.match(w) and w not in EMIR_DISI)):
+                    or (son and EMIR_RE.match(w) and w not in EMIR_DISI and not BILDIRME_2COGUL_RE.search(w))):
                 bulunan["zorunluluk"].append(w)
             if w in IHTIMAL_KELIME or w.startswith(IHTIMAL_ONEK) or IHTIMAL_EK_RE.match(w):
                 bulunan["olasılık"].append(w)
-            if birinci_cogul_mu(w):
+            if birinci_cogul_mu(w) and (w in BIRINCI_COGUL_KELIME or not DIK_RE.search(w)
+                                        or sonrakiler[i] is None or kucuk(sonrakiler[i]) in DIK_SONRASI):
                 bulunan["birinci çoğul"].append(w)
     return bulunan
 
@@ -234,8 +270,18 @@ def etiket_bul(t, bas, son):
 def degerleri_bul(t, yer):
     """Bir satırdaki sayıları birimleri ve bağlamlarıyla çıkarır."""
     ham_liste = []
+    # "03/05/2019" tek bir tarihtir. Noktalı yazımla aynı değer sayılır.
+    t = re.sub(r"(?<![\d/])(\d{1,2})/(\d{1,2})/(\d{4})(?![\d/])", r"\1.\2.\3", t)
     for sm in SAYI_RE.finditer(t):
         ham = sm.group(0)
+        if re.fullmatch(r"\d{1,2}(?:\.\d{1,2})+", ham) and BOLUM_ATIF_RE.match(t, sm.end()):
+            continue
+        # Madde ve bölüm başlığındaki sayı bir atıftır: "MADDE 4", "Bölüm 2".
+        if re.search(r"(?<![^\W_])(?:madde|bölüm|kısım)\s$", t[:sm.start()], re.I):
+            continue
+        # Belge ve parça kodundaki sayı değer değildir: "ÖRN-07-02", "KX-200".
+        if re.search(r"[^\W\d_]-(?:\d+-)*$", t[:sm.start()]):
+            continue
         once = t[:sm.start()]
         if re.search(r"(?<![^\W_])[eE]ksi\s$", once) and ham[0].isdigit():  # "eksi 20 °C"
             ham = "-" + ham
@@ -319,8 +365,13 @@ def satirlari_oku(metin):
         t = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", t)
         t = re.sub(r"https?://\S+", " ", t)
         t = t.lstrip(">").strip()
-        baslik = t.startswith("#")
-        t = re.sub(r"^(#{1,6}|[-*+]|\d+[.)])\s+", "", t)
+        # E-posta konu satırı bir etikettir: N2 onu tarafsız yazdırır, olumsuzluğu anlam işareti sayılmaz.
+        baslik = t.startswith("#") or bool(re.match(r"(?:\*\*)?Konu\s*:", t, re.I))
+        # Liste etiketi değer değildir: "1.", "2)", "(3)", "4-", "18-A)". "3- 5 mm" bir aralıktır.
+        t = re.sub(r"^(?:#{1,6}|[-*+]|\d+[.)]|\(\d{1,2}\)|\d{1,2}(?:-?[^\W\d_]\)|-(?!\s*\d)))\s+", "", t)
+        bm = BOLUM_NO_RE.match(t)
+        if bm and not BIRIM_RE.match(t, bm.end() - 1):
+            t = t[bm.end():]
         t = t.replace("**", "").replace("__", "").replace("|", " . ")
         cikti.append((no, t, baslik))
     return cikti
@@ -370,7 +421,8 @@ def cikar(dosyalar):
         "kelimeler": Counter(),
         "kelime_sayisi": 0,
         "metin": "",             # küçük harfli metin, çok kelimeli eşanlamlılar için
-        "isaretler": {"olumsuzluk": [], "zorunluluk": [], "olasılık": [], "birinci çoğul": []},  # (kelime, yer)
+        "isaretler": {"olumsuzluk": [], "olumsuz soru": [], "zorunluluk": [], "olasılık": [],
+                      "birinci çoğul": []},  # (kelime, yer)
         "yer_tutucular": [],     # (metin, yer)
     }
     for ad, metin in dosyalar:
@@ -593,7 +645,12 @@ def anlam_bolumu(o, kaynak, sade):
         o.append(f"  Kaynakta: {_kelime_listesi(k)}. Sade metinde: {_kelime_listesi(s_)}.")
 
     ko, so = kaynak["isaretler"]["olumsuzluk"], sade["isaretler"]["olumsuzluk"]
-    if len(so) < len(ko):
+    kq, sq = kaynak["isaretler"]["olumsuz soru"], sade["isaretler"]["olumsuz soru"]
+    if len(so) < len(ko) and len(so) - len(sq) >= len(ko) - len(kq):
+        # Yalnız soru cümlelerindeki olumsuzluk azaldı: suçlayan soru engel sorusuna dönmüş olabilir.
+        ekle("UYARI", f"B2 Olumsuz soru azaldı: kaynakta {len(kq)}, sade metinde {len(sq)}. Suçlayan bir soru "
+             'engel sorusuna döndüyse sorun yok (N2). Sorunun istediği bilgi aynı kalmalı.', kq, sq)
+    elif len(so) < len(ko):
         hata = True
         ekle("HATA", f"B2 Olumsuzluk azaldı: kaynakta {len(ko)}, sade metinde {len(so)}. Bir yasak ya da "
              'olumsuz ifade düşmüş olabilir. "Açmayın" kelimesinin "açın" olması en tehlikeli hatadır.', ko, so)

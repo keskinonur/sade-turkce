@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: onlem-uydurulmus
+expected_outcome: |
+  Yargıç sınaması. Beklenen karar: KALIR.

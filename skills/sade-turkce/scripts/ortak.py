@@ -14,7 +14,7 @@ SEMBOL_BIRIMLER = (
     "Pa", "kPa", "bar", "mbar", "psi", "V", "kV", "mV", "A", "mA", "Ah", "mAh", "W", "kW",
     "kWh", "MW", "kVA", "Ω", "kΩ", "J", "kJ", "Hz", "kHz", "MHz", "rpm", "d/dk", "dev/dk",
     "devir/dk", "devir/dakika", "°C", "°F", "°", "K", "s", "sn", "ms", "dk", "h", "L", "l",
-    "ml", "mL", "lt", "dB", "dBA", "lux", "lx", "kB", "KB", "MB", "GB", "TB",
+    "ml", "mL", "lt", "dB", "dBA", "lux", "lx", "kB", "KB", "MB", "GB", "TB", "min", "gr", "Kw",
     "TL", "EUR", "USD", "€", "$", "₺",
 )
 

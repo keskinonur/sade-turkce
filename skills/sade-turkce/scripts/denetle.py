@@ -88,6 +88,14 @@ MALI_ISIM = {"temelidir", "emelidir", "amelidir"}
 # Cümle başında büyük harfle yazılan, sorun olmayan q, w, x kelimeleri (H3)
 YERLESIK_QWX = {"web", "windows", "word", "excel", "watt", "newton", "wifi", "max"}
 
+# "Robot neden kullanılmadı?" gibi olumsuz "neden" sorusu okura hesap sorar (N2).
+SUCLAYICI_SORU_RE = re.compile(
+    # Edilgen olumsuz ("kullanılmadı", "edilmemektedir") ya da ikinci çoğul olumsuz ("gelmediniz").
+    # Makine öznesi olan etken soru ("Sensör neden ölçmüyor?") arıza sorusudur, sayılmaz.
+    r"(?<![^\W_])(?:neden|niçin|niye)(?![^\W_]).*?[^\W\d_]*"
+    r"(?:[ıiuü][ln]m[ae](?:d[ıi]|z|m[ıi]ş|m[ae]kt[ae])|[ıiuü][ln]m[ıiuü]yor|m[ae]d[ıi]n[ıi]z|m[ıiuü]yorsunuz)"
+    r"[^\W\d_]*.*\?\s*$",
+    re.IGNORECASE)
 YER_TUTUCU_RE = re.compile(r"\[(?:EKSİK|Eksik|eksik)\b[^\]\n]*\]")
 TIRNAK_RE = re.compile(r'"[^"\n]*"|“[^”\n]*”|«[^»\n]*»|\[(?:EKSİK|Eksik|eksik)\b[^\]\n]*\]')
 
@@ -108,6 +116,9 @@ DIR_DISI = ("yıllardır", "aylardır", "günlerdir", "haftalardır", "saatlerdi
             "bugündür", "zamandır", "epeydir", "beridir", "kadır", "kudret")
 
 SEVIYE_SIRA = {"HATA": 0, "UYARI": 1, "BİLGİ": 2}
+KISA_CUMLE = 5        # açıklama ve yazışmada bu kadar ya da daha az kelime kısa sayılır
+ORTALAMA_TABANI = 7   # açıklama ve yazışmada paragraf cümlelerinin en düşük ortalaması (C1)
+TABAN_EN_AZ = 5       # ortalama tabanı en az bu kadar paragraf cümlesinde denetlenir
 
 
 def sayi_yaz(x, basamak=1):
@@ -528,8 +539,12 @@ def son_ek_dir_mi(cumle):
     return bool(re.search(r"[dt][ıiuü]r(?:l[ae]r)?$", son)) and not son.endswith(DIR_DISI)
 
 
-def tekduzelik_denetle(rapor, cumleler):
-    """Paragrafta art arda -dır ile biten ya da çok kısa cümleleri bulur (C11, C1)."""
+def tekduzelik_denetle(rapor, cumleler, metin_turu=None):
+    """Paragrafta art arda -dır ile biten ya da çok kısa cümleleri bulur (C11, C1).
+
+    Açıklama ve yazışmada art arda üç kısa cümle (5 kelime ya da daha az) UYARI olur.
+    Tür verilmezse art arda beş çok kısa cümle (4 kelime ya da daha az) BİLGİ olur.
+    """
     def seri(kosul, en_az):
         bas = None
         uzunluk = 0
@@ -546,8 +561,12 @@ def tekduzelik_denetle(rapor, cumleler):
     for no, cumle, n in seri(son_ek_dir_mi, 3):
         rapor.ekle("BİLGİ", "C11", no, kisa(cumle),
                    f"Art arda {n} cümle -dır ile bitiyor. Bir kısmını geniş zamanla ya da -dır eki olmadan kur.")
-    for no, cumle, n in seri(lambda c: cumle_uzunlugu(c) < 5, 5):
-        rapor.ekle("BİLGİ", "C1", no, kisa(cumle),
+    if metin_turu in ("aciklama", "yazisma"):
+        seviye, kosul, en_az = "UYARI", (lambda c: cumle_uzunlugu(c) <= KISA_CUMLE), 3
+    else:
+        seviye, kosul, en_az = "BİLGİ", (lambda c: cumle_uzunlugu(c) < 5), 5
+    for no, cumle, n in seri(kosul, en_az):
+        rapor.ekle(seviye, "C1", no, kisa(cumle),
                    f"Art arda {n} çok kısa cümle. Metin telgraf gibi olmasın; bağlı bilgileri birleştir.")
 
 
@@ -688,15 +707,19 @@ def denetle(metin, sozluk, sinir=20, talimat_siniri=15, alinti_dahil=False, meti
 
     toplam_kelime = toplam_hece = toplam_uzunluk = cumle_sayisi = 0
     en_uzun = (0, 0, "")
+    paragraf_uzunluklari = []  # (satır, kelime): telgraf metni bulmak için (C1)
     for blok, cumleler in blok_cumleleri:
         if blok["tur"] == "paragraf" and len(cumleler) > 6:
             rapor.ekle("UYARI", "P2", blok["satirlar"][0][0], kisa(cumleler[0][1], 50),
                        f"Paragraf {len(cumleler)} cümle (sınır 6). Böl.")
         if blok["tur"] == "paragraf" and metin_turu != "talimat":
-            tekduzelik_denetle(rapor, cumleler)
+            tekduzelik_denetle(rapor, cumleler, metin_turu)
         for no, cumle in cumleler:
             kelimeler = cumle_denetle(rapor, no, cumle, blok["tur"], sozluk, sinir, talimat_siniri,
                                       metin_turu, qwx_isimler)
+            if metin_turu in ("aciklama", "yazisma") and SUCLAYICI_SORU_RE.search(maskele(cumle)):
+                rapor.ekle("UYARI", "N2", no, kisa(cumle),
+                           'Soru suçlama gibi okunabilir. Engeli sor: "... zorlaştıran bir şey var mı?"')
             if blok["tur"] == "baslik" or not kelimeler:
                 continue
             uzunluk = cumle_uzunlugu(cumle)
@@ -704,10 +727,22 @@ def denetle(metin, sozluk, sinir=20, talimat_siniri=15, alinti_dahil=False, meti
                 en_uzun = (uzunluk, no, cumle)
             if blok["tur"] == "hucre":  # tek kelimelik hücreler ortalamayı bozar
                 continue
+            # Selam ve kapanış ("Merhaba,", "Teşekkürler") noktalama ile bitmez, ortalamaya girmez.
+            if blok["tur"] == "paragraf" and re.search(r"[.!?][\"'”’)\]]*\s*$", cumle):
+                paragraf_uzunluklari.append((no, uzunluk))
             cumle_sayisi += 1
             toplam_kelime += len(kelimeler)
             toplam_uzunluk += uzunluk
             toplam_hece += sum(hece_say(k) for k in kelimeler)
+
+    # Talimat adımı ve madde dışındaki düz yazı telgraf gibi kesilmiş mi? (C1)
+    if metin_turu != "talimat" and len(paragraf_uzunluklari) >= TABAN_EN_AZ:
+        ortalama = sum(u for _, u in paragraf_uzunluklari) / len(paragraf_uzunluklari)
+        if ortalama < ORTALAMA_TABANI:
+            seviye = "UYARI" if metin_turu in ("aciklama", "yazisma") else "BİLGİ"
+            rapor.ekle(seviye, "C1", paragraf_uzunluklari[0][0], f"ortalama {sayi_yaz(ortalama)} kelime",
+                       f"Düz yazı cümleleri çok kısa (en az {ORTALAMA_TABANI} olsun). "
+                       "Bağlı bilgileri \"ve\", \"çünkü\", \"bu yüzden\" ile birleştir.")
 
     atesman = None
     if cumle_sayisi:
@@ -729,6 +764,8 @@ def denetle(metin, sozluk, sinir=20, talimat_siniri=15, alinti_dahil=False, meti
             "cumle": cumle_sayisi,
             "kelime": toplam_kelime,
             "ortalama_kelime": (toplam_uzunluk / cumle_sayisi) if cumle_sayisi else 0,
+            "paragraf_ortalama": (sum(u for _, u in paragraf_uzunluklari) / len(paragraf_uzunluklari))
+            if paragraf_uzunluklari else None,
             "hece_kelime": (toplam_hece / toplam_kelime) if toplam_kelime else 0,
             "en_uzun": {"kelime": en_uzun[0], "satir": en_uzun[1], "cumle": kisa(en_uzun[2])},
             "atesman": atesman,

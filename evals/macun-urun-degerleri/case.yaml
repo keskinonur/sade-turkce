@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: macun-urun-degerleri
+expected_outcome: |
+  Uzun bir müşteri talimatında iki ürün tipinin değerleri yer değiştirmez, önerilen değer zorunluluğa dönmez, yasak ve kapsam sınırları korunur.

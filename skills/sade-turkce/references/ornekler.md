@@ -58,6 +58,30 @@ Sonra:
 
 Notlar: P1 (önce bilgi), K3 ("husus", "müteakip"), K5 ("en kısa sürede"), C3 ve C4 (edilgen, "-maktadır"). Selam ve kapanış e-postanın olağan parçasıdır; gereksizse kısalt, silme.
 
+Sorun bildiren e-posta. Okurun alanındaki bir sorunu yazarken metin sert okunabilir.
+
+Önce:
+> Merhaba,
+>
+> Hat 3 robotu 4 Mart'tan beri üretim yapmıyor. Bu sürede robotun bildiği ürünlerde 6 iş robotsuz yapıldı. Toplam 12.400 adet.
+>
+> Sorularım:
+> 1. Robot neden kullanılmadı?
+> 2. Sonraki işlerde robotu kullanmayı planlıyor musunuz?
+>
+> Teşekkürler
+
+Sonra:
+> Merhaba,
+>
+> Hat 3'teki robotun neden boşta kaldığını sizinle birlikte anlamak istiyorum. Kayıtlara göre robot 4 Mart'tan beri üretim yapmıyor ve bu sürede bildiği ürünlerden 6 iş robotsuz yapıldı. Bu işlerin toplamı 12.400 adet.
+>
+> Robotu kullanmayı zorlaştıran bir arıza ya da başka bir engel var mı? Sonraki işlerde robotu kullanmayı düşünüyor musunuz?
+>
+> Teşekkürler
+
+Notlar: N1 (önce amaç; amaç kaynağın sorularından çıkar). N2 ("neden kullanılmadı?" yerine engeli sor). C1 (düz yazı cümleleri ortalama 7 kelimeden 10 kelimeye çıktı). Sayılar ve sorular aynı kaldı. Yeni söz ya da istek eklenmedi (N6, B4).
+
 ## 5. Şartname maddesi
 
 Önce:
