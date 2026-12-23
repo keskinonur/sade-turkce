@@ -89,6 +89,12 @@ SAYI_RE = re.compile(
     r"(?:(?<![^\W_])|(?<=\d[xX]))\d+(?:[.,]\d+)*"
 )
 ARALIK_RE = re.compile(r"\s?(?:[-–—…]|\.{2,3}|ile|ila)\s?")
+# Gün ve ay adı bir tarihtir: "2 Şubat", "30 Ocak'ta". Ay adı birim gibi saklanır, böylece
+# "2 Şubat" yerine "2 Mart" yazılırsa fark görünür. "ekim" ve "aralık" küçük harfle ay sayılmaz:
+# "10 aralığında" bir değer aralığıdır.
+AYLAR = ("ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim",
+         "kasım", "aralık")
+AY_RE = re.compile(r"\s+([^\W\d_]+)(?:['’][^\W\d_]+)?(?![^\W\d_])")
 KISALTMA_RE = re.compile(rf"(?<![^\W_])[{BUYUK}][{BUYUK}0-9]+(?:[-/][{BUYUK}0-9]+)*(?![^\W_])")
 OZEL_ISIM_RE = re.compile(rf"(?<=[^\s.!?:;(\"“]\s)[{BUYUK}][{KUCUK}]+(?:['’][{KUCUK}]+)?")
 ROMEN_RE = re.compile(r"[IVXLC]+")
@@ -267,6 +273,17 @@ def etiket_bul(t, bas, son):
     return ""
 
 
+def ay_adi(t, son, ham):
+    """Sayıdan sonra ay adı geliyorsa ve sayı bir gün olabiliyorsa True döndürür."""
+    am = AY_RE.match(t, son)
+    if not am or not re.fullmatch(r"0?[1-9]|[12]\d|3[01]", ham):
+        return False
+    ad = am.group(1)
+    if kucuk(ad) not in AYLAR:
+        return False
+    return ad[0].isupper() or kucuk(ad) not in ("ekim", "aralık")
+
+
 def degerleri_bul(t, yer):
     """Bir satırdaki sayıları birimleri ve bağlamlarıyla çıkarır."""
     ham_liste = []
@@ -288,11 +305,17 @@ def degerleri_bul(t, yer):
         son = sm.end()
         birim = yazim = ""
         bm = BIRIM_RE.match(t, son)
-        if re.search(r"%\s?$|(?<![^\W_])[yY]üzde\s$", once):
+        if re.fullmatch(r"(?:19|20)\d\d", ham) and re.search(rf"(?:{'|'.join(AYLAR)})\s+$", kucuk(once)):
+            pass  # "3 Mart 2026 günü": ay adından sonraki yıl birim almaz.
+        elif re.search(r"%\s?$|(?<![^\W_])[yY]üzde\s$", once):
             birim = "%"
         elif re.search(r"[€$₺]\s?$", once):
             yazim = once.rstrip()[-1]
             birim = birim_kanonik(yazim)
+        elif ay_adi(t, son, ham):
+            am = AY_RE.match(t, son)
+            yazim, birim = am.group(1), kucuk(am.group(1))
+            son = am.end()
         elif bm:
             yazim = bm.group("sembol") or bm.group("uzun") or bm.group("kisa")
             birim = birim_kanonik(yazim)
@@ -589,7 +612,9 @@ def degerleri_esle(kaynak, sade):
         dusen = []
         for d in kalan_k:
             if d.birim:
-                s = al(lambda s: s.birim) or al(lambda s: True)
+                # Tarih ancak tarihle eşlenir: "2 tane" ile "2 Şubat" aynı değer değildir.
+                s = (al(lambda s: s.birim and (s.birim in AYLAR) == (d.birim in AYLAR))
+                     or al(lambda s: not s.birim))
                 if s is None:
                     dusen.append(d)
                 elif s.birim:

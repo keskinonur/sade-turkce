@@ -1,5 +1,10 @@
 # Değişiklik geçmişi
 
+## Yayımlanmadı
+
+- `cikar.py` gün ve ay adıyla yazılan tarihi değer sayar: "2 Şubat", "30 Ocak'ta". "2 Şubat" yerine "2 Mart" yazılırsa HATA verir. Ay adından sonraki yıl birim almaz. Küçük harfle "ekim" ve "aralık" ay sayılmaz.
+- Tarih yalnız tarihle eşlenir. "2 tane" ile "2 Şubat" aynı değer sayılmaz.
+
 ## 1.2.3
 
 Çıktıyı okuyanlar metni "robot gibi" ve "sert" buldu. Ölçüm, sertliğin cümle boyundan değil, çerçeveden geldiğini gösterdi: suçlayan konu satırı, "neden yapılmadı?" sorusu, amacı olmayan veri listesi. Bu sürüm ton kurallarını ekler.

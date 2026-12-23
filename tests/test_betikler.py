@@ -592,6 +592,43 @@ class YanlisAlarmSinifiTesti(unittest.TestCase):
         self.assertIn("Eksik değer yok.", rapor)
 
 
+class AyAdliTarihTesti(unittest.TestCase):
+    """cikar.py: gün ve ay adıyla yazılan tarih ("2 Şubat") bir değerdir."""
+
+    def degerler(self, metin):
+        sys.path.insert(0, str(BETIK))
+        try:
+            import cikar
+        finally:
+            sys.path.pop(0)
+        return [(d.goster, d.birim) for d in cikar.degerleri_bul(metin, "x")]
+
+    def test_ay_adi_birim_gibi(self):
+        self.assertEqual(self.degerler("Kamera 2 Şubat'tan beri kapalı."), [("2 Şubat", "şubat")])
+        self.assertEqual(self.degerler("Toplantı 3 mart 2026 günü."), [("3 mart", "mart"), ("2026", "")])
+        self.assertEqual(self.degerler("5 Ekim'de başlar."), [("5 Ekim", "ekim")])
+
+    def test_ay_sayilmayanlar(self):
+        self.assertEqual(self.degerler("Değer 0 ile 10 aralığında olmalı."), [("0", ""), ("10", "")])
+        self.assertEqual(self.degerler("5 ekim alanı var."), [("5", "")])
+        self.assertEqual(self.degerler("45 Şubat yazdı."), [("45", "")])
+
+    def test_ay_degisirse_hata(self):
+        kod, rapor = karsilastir_metin("Kamera 2 Şubat'tan beri kapalı.\n", "Kamera 2 Mart'tan beri kapalı.\n")
+        self.assertEqual(kod, 1, rapor)
+        self.assertIn("2 Şubat", rapor)
+
+    def test_tarih_sayacla_eslenmez(self):
+        kaynak = "Kamera 2 Şubat'tan beri kapalı. Partilerden 2 tanesinde hata var.\n"
+        sade = "Konu: 2 Şubat\n\nKamera 2 Şubat'tan beri kapalı. Partilerin 2'sinde hata var.\n"
+        kod, rapor = karsilastir_metin(kaynak, sade)
+        self.assertEqual(kod, 0, rapor)
+
+    def test_ay_ekleri_esit(self):
+        kod, rapor = karsilastir_metin("Kamera 2 Şubat'tan beri kapalı.\n", "Kamera 2 Şubat'ta kapandı.\n")
+        self.assertEqual(kod, 0, rapor)
+
+
 class TonTesti(unittest.TestCase):
     """Telgraf metni tabanı (C1) ve suçlama gibi soru (N2)."""
 
