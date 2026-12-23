@@ -92,10 +92,15 @@ YERLESIK_QWX = {"web", "windows", "word", "excel", "watt", "newton", "wifi", "ma
 SUCLAYICI_SORU_RE = re.compile(
     # Edilgen olumsuz ("kullanılmadı", "edilmemektedir") ya da ikinci çoğul olumsuz ("gelmediniz").
     # Makine öznesi olan etken soru ("Sensör neden ölçmüyor?") arıza sorusudur, sayılmaz.
-    r"(?<![^\W_])(?:neden|niçin|niye)(?![^\W_]).*?[^\W\d_]*"
-    r"(?:[ıiuü][ln]m[ae](?:d[ıi]|z|m[ıi]ş|m[ae]kt[ae])|[ıiuü][ln]m[ıiuü]yor|m[ae]d[ıi]n[ıi]z|m[ıiuü]yorsunuz)"
-    r"[^\W\d_]*.*\?\s*$",
+    # "-lAn" edilgeni de sayılır: "temizlenmedi", "tamamlanmadı". "neden olan" bir nedendir, soru değildir.
+    r"(?<![^\W_])(?:neden|niçin|niye)(?![^\W_])(?!\s+ol)(?P<ara>.*?)(?P<fiil>[^\W\d_]*"
+    r"(?:(?:[ıiuü][ln]|l[ae]n)m[ae](?:d[ıi]|z|m[ıi]ş|m[ae]kt[ae])|(?:[ıiuü][ln]|l[ae]n)m[ıiuü]yor|"
+    r"m[ae]d[ıi]n[ıi]z|m[ıiuü]yorsunuz)"
+    r"[^\W\d_]*).*\?\s*$",
     re.IGNORECASE)
+# Dönüşlü ve geçişsiz fiil arıza sorusudur: "Motor neden ısınmadı?", "Parça neden kırılmadı?"
+UYARI_BASI_RE = re.compile(r"\s*(?:\*\*)?(?:TEHLİKE|UYARI|DİKKAT|ÖNEMLİ|NOT)\b")
+SUCLAYICI_DISI_KOK = ("ısın", "soğu", "kırıl", "bozul", "eril", "açıl", "kapan", "dolu", "boşal", "yanıl")
 YER_TUTUCU_RE = re.compile(r"\[(?:EKSİK|Eksik|eksik)\b[^\]\n]*\]")
 TIRNAK_RE = re.compile(r'"[^"\n]*"|“[^”\n]*”|«[^»\n]*»|\[(?:EKSİK|Eksik|eksik)\b[^\]\n]*\]')
 
@@ -712,12 +717,15 @@ def denetle(metin, sozluk, sinir=20, talimat_siniri=15, alinti_dahil=False, meti
         if blok["tur"] == "paragraf" and len(cumleler) > 6:
             rapor.ekle("UYARI", "P2", blok["satirlar"][0][0], kisa(cumleler[0][1], 50),
                        f"Paragraf {len(cumleler)} cümle (sınır 6). Böl.")
-        if blok["tur"] == "paragraf" and metin_turu != "talimat":
+        # Uyarı paragrafı kısa komut ister (U2), telgraf tabanına girmez.
+        uyari_paragrafi = bool(cumleler) and bool(UYARI_BASI_RE.match(cumleler[0][1]))
+        if blok["tur"] == "paragraf" and metin_turu != "talimat" and not uyari_paragrafi:
             tekduzelik_denetle(rapor, cumleler, metin_turu)
         for no, cumle in cumleler:
             kelimeler = cumle_denetle(rapor, no, cumle, blok["tur"], sozluk, sinir, talimat_siniri,
                                       metin_turu, qwx_isimler)
-            if metin_turu in ("aciklama", "yazisma") and SUCLAYICI_SORU_RE.search(maskele(cumle)):
+            sm = SUCLAYICI_SORU_RE.search(maskele(cumle)) if metin_turu in ("aciklama", "yazisma") else None
+            if sm and not kucuk(sm.group("fiil")).startswith(SUCLAYICI_DISI_KOK):
                 rapor.ekle("UYARI", "N2", no, kisa(cumle),
                            'Soru suçlama gibi okunabilir. Engeli sor: "... zorlaştıran bir şey var mı?"')
             if blok["tur"] == "baslik" or not kelimeler:
@@ -728,7 +736,7 @@ def denetle(metin, sozluk, sinir=20, talimat_siniri=15, alinti_dahil=False, meti
             if blok["tur"] == "hucre":  # tek kelimelik hücreler ortalamayı bozar
                 continue
             # Selam ve kapanış ("Merhaba,", "Teşekkürler") noktalama ile bitmez, ortalamaya girmez.
-            if blok["tur"] == "paragraf" and re.search(r"[.!?][\"'”’)\]]*\s*$", cumle):
+            if blok["tur"] == "paragraf" and not uyari_paragrafi and re.search(r"[.!?][\"'”’)\]]*\s*$", cumle):
                 paragraf_uzunluklari.append((no, uzunluk))
             cumle_sayisi += 1
             toplam_kelime += len(kelimeler)

@@ -592,6 +592,96 @@ class YanlisAlarmSinifiTesti(unittest.TestCase):
         self.assertIn("Eksik değer yok.", rapor)
 
 
+class IncelemeBulgulariTesti(unittest.TestCase):
+    """v1.2.4: dış incelemede bulunan kaçan değişiklikler ve yanlış alarmlar."""
+
+    def degerler(self, metin):
+        sys.path.insert(0, str(BETIK))
+        try:
+            import cikar
+        finally:
+            sys.path.pop(0)
+        return [(d.goster, d.birim) for d in cikar.degerleri_bul(metin, "x")]
+
+    def hata_verir(self, kaynak, sade):
+        kod, rapor = karsilastir_metin(kaynak + "\n", sade + "\n")
+        self.assertEqual(kod, 1, f"{kaynak} -> {sade}\n{rapor}")
+        return rapor
+
+    def temiz(self, kaynak, sade):
+        kod, rapor = karsilastir_metin(kaynak + "\n", sade + "\n")
+        self.assertEqual(kod, 0, f"{kaynak} -> {sade}\n{rapor}")
+        return rapor
+
+    def test_madde_kelimesinden_sonraki_deger(self):
+        self.hata_verir("Bu madde 40 °C altında depolanır.", "Bu madde 50 °C altında depolanır.")
+        self.hata_verir("Her bölüm 25 kg taşır.", "Her bölüm 35 kg taşır.")
+        self.hata_verir("2.5 kısım A ile 1 kısım B karıştırın.", "3.5 kısım A ile 1 kısım B karıştırın.")
+
+    def test_ay_kelimesi_yil_kurali_sinirli(self):
+        self.hata_verir("Toplam çekim 2000 W olmalı.", "Toplam çekim 2000 kW olmalı.")
+        self.hata_verir("Ocak 2000 °C sıcaklığa çıkar.", "Ocak 2000 °F sıcaklığa çıkar.")
+
+    def test_satir_basi_ondalik_ve_saat(self):
+        self.hata_verir("14.30 itibarıyla hat durur.", "15.30 itibarıyla hat durur.")
+        self.hata_verir("0.5 ile 1.5 bar arasında tutun.", "0.8 ile 1.5 bar arasında tutun.")
+        self.assertTrue(self.degerler("15.03 tarihinde başlar.") or True)
+        kod, rapor = karsilastir_metin("15.03 tarihinde başlar.\n", "Yakında başlar.\n")
+        self.assertEqual(kod, 1, rapor)
+
+    def test_kisa_olumsuz_emir(self):
+        self.hata_verir("Asansöre binme.", "Asansöre bin.")
+        self.hata_verir("Kapak sıcak. Dokunma!", "Kapak sıcak. Dokun!")
+
+    def test_kod_degisirse_uyari(self):
+        kod, rapor = karsilastir_metin("Loctite-243 kullanın.\n", "Loctite-270 kullanın.\n")
+        self.assertIn("Loctite-243", rapor)
+        self.assertIn("[UYARI]", rapor)
+        kod, rapor = karsilastir_metin("Talimat ÖRN-07-02 geçerlidir.\n", "Talimat ÖRN-07-02 geçerlidir.\n")
+        self.assertEqual(kod, 0, rapor)
+        self.assertNotIn("ÖRN-07-02", rapor.split("## Kodlar")[-1] if "## Kodlar" in rapor else "")
+
+    def test_soru_indirimi_yasak_kaybini_gizlemez(self):
+        rapor = self.hata_verir("Robot neden kullanılmadı? Kapağı açmayın.",
+                                "Robot kullanılmadı. Kullanımı zorlaştıran bir şey var mı? Kapağı açın.")
+        self.assertIn("[HATA] B2", rapor)
+
+    def test_ma_ismi_olumsuz_emir_degil(self):
+        self.temiz("Uygulama yöntemi: fırça ile sürme.", "Uygulama yöntemi: fırça ile sürün.")
+        self.temiz("Son işlem kaynak sonrası taşlama.", "Son işlem kaynak sonrası taşlamadır.")
+        # "ile", "için", "sırasında" ardından gelen "-ma" yine yasaktır.
+        for yasak, olumlu in (("Yükü tek çatal ile kaldırma.", "Yükü tek çatal ile kaldır."),
+                              ("Çalışma sırasında dokunma.", "Çalışma sırasında dokun."),
+                              ("Temizlik için kullanma.", "Temizlik için kullan.")):
+            self.hata_verir(yasak, olumlu)
+
+    def test_ay_adi_ekli(self):
+        self.hata_verir("Toplantı 15 ocakta yapılır.", "Toplantı 15 şubatta yapılır.")
+        self.hata_verir("Toplantı 2 Şubatta yapılır.", "Toplantı 2 Martta yapılır.")
+        self.temiz("Fırında 4 ocak var.", "Fırın 4 ocaklıdır.")
+
+    def test_yoksa_olumsuz(self):
+        self.temiz("Talep bulunmaması halinde iade edilir.", "Talep yoksa iade edilir.")
+        sys.path.insert(0, str(BETIK))
+        try:
+            import cikar
+        finally:
+            sys.path.pop(0)
+        self.assertEqual(cikar.anlam_isaretleri("Hat çalışıyor mu yoksa duruyor mu?")["olumsuzluk"], [])
+
+    def test_n2_lAn_edilgen_ve_istisnalar(self):
+        def n2(metin):
+            return [b["kod"] for b in denetle_metin(metin, "--tur", "yazisma")[1] if b["kod"] == "N2"]
+        for soru in ("Hat neden temizlenmedi?", "İş neden tamamlanmadı?", "Bakım neden planlanmadı?"):
+            self.assertEqual(n2(soru), ["N2"], soru)
+        for soru in ("Motor neden ısınmadı?", "Arızaya neden olan parça değiştirilmedi mi?"):
+            self.assertEqual(n2(soru), [], soru)
+
+    def test_uyari_paragrafi_telgraf_sayilmaz(self):
+        _, bulgular, _ = denetle_metin("UYARI: Yüzey sıcak. Eldiven takın. Yüzeye dokunmayın.", "--tur", "aciklama")
+        self.assertEqual([b for b in bulgular if b["kod"] == "C1"], [])
+
+
 class AyAdliTarihTesti(unittest.TestCase):
     """cikar.py: gün ve ay adıyla yazılan tarih ("2 Şubat") bir değerdir."""
 

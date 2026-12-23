@@ -90,18 +90,30 @@ SAYI_RE = re.compile(
 )
 ARALIK_RE = re.compile(r"\s?(?:[-–—…]|\.{2,3}|ile|ila)\s?")
 # Gün ve ay adı bir tarihtir: "2 Şubat", "30 Ocak'ta". Ay adı birim gibi saklanır, böylece
-# "2 Şubat" yerine "2 Mart" yazılırsa fark görünür. "ekim" ve "aralık" küçük harfle ay sayılmaz:
-# "10 aralığında" bir değer aralığıdır.
+# "2 Şubat" yerine "2 Mart" yazılırsa fark görünür. Ek kesmeyle ya da bitişik gelebilir:
+# "2 Şubat'ta", "15 ocakta". "ocak", "ekim" ve "aralık" küçük harfle başka anlama da gelir
+# ("4 ocak var", "10 aralığında"): bunlar küçük harfle yalnız -ta/-da/-tan/-dan ekiyle ya da
+# ardından yıl gelince ay sayılır.
 AYLAR = ("ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim",
          "kasım", "aralık")
-AY_RE = re.compile(r"\s+([^\W\d_]+)(?:['’][^\W\d_]+)?(?![^\W\d_])")
+AY_YUMUSAK = {"ocağ": "ocak", "aralığ": "aralık"}
+AY_EKLERI = {"", "ta", "te", "da", "de", "tan", "ten", "dan", "den", "a", "e", "ya", "ye", "ı", "i", "u", "ü",
+             "yı", "yi", "ın", "in", "un", "ün", "nın", "nin", "dır", "dir", "tır", "tir", "dır", "la", "le"}
+AY_ZAMAN_EKLERI = {"ta", "te", "da", "de", "tan", "ten", "dan", "den"}
+AY_BELIRSIZ = ("ocak", "ekim", "aralık")
+AY_RE = re.compile(r"\s+([^\W\d_]+)(?:['’]([^\W\d_]+))?(?![^\W\d_])")
 KISALTMA_RE = re.compile(rf"(?<![^\W_])[{BUYUK}][{BUYUK}0-9]+(?:[-/][{BUYUK}0-9]+)*(?![^\W_])")
 OZEL_ISIM_RE = re.compile(rf"(?<=[^\s.!?:;(\"“]\s)[{BUYUK}][{KUCUK}]+(?:['’][{KUCUK}]+)?")
 ROMEN_RE = re.compile(r"[IVXLC]+")
 # Bölüm numarası ve bölüm atfı değer değildir: "4.1 Depolama", "4.1 ve 4.2 maddelerinde".
-BOLUM_NO_RE = re.compile(r"^\d{1,2}(?:\.\d{1,2})+\.?(?:\s+|[^\W\d_]-?\)\s*)")
-BOLUM_ATIF_RE = re.compile(r"(?:\s*(?:,|ve|ile|veya|-|–)\s*\d{1,2}(?:\.\d{1,2})+)*\.?\s+(?:madde|bölüm|kısım)",
+# Satır başındaki "N.N" yalnız büyük harfle başlayan bir başlık izlerse bölüm numarasıdır:
+# "14.30 itibarıyla", "0.5 ile 1.5 bar", "15.03 tarihinde" birer değerdir.
+BOLUM_NO_RE = re.compile(rf"^\d{{1,2}}(?:\.\d{{1,2}})+\.?(?:\s+(?=[{BUYUK}])|[^\W\d_]-?\)\s*)")
+# Atıf, ek almış "madde" ya da "bölüm" ister: "4.1 maddesinde". "2.5 kısım A" bir orandır.
+BOLUM_ATIF_RE = re.compile(r"(?:\s*(?:,|ve|ile|veya|-|–)\s*\d{1,2}(?:\.\d{1,2})+)*\.?\s+(?:madde|bölüm)[^\W\d_]+",
                            re.I)
+# Belge ve parça kodu tek bir değerdir: "ÖRN-07-02", "KX-200", "Loctite-243".
+KOD_RE = re.compile(r"(?<![^\W_])[^\W\d_]+(?:-[^\W_]+)*-\d[^\W_]*(?:-[^\W_]+)*")
 
 # ---------------------------------------------------------------------------
 # Anlam işaretleri: olumsuzluk, zorunluluk, olasılık (B kuralları)
@@ -118,8 +130,13 @@ OLUMSUZ_EK_RE = re.compile(
 # sayılır. Başlıktaki ya da cümle içindeki "depolama", "taşıma" isimdir.
 OLUMSUZ_EMIR_RE = re.compile(r"^[^\W\d_]{2,}m[ae]$")
 OLUMSUZ_EMIR_DISI = {"kelime", "kademe", "şartname", "öneme", "sisteme", "probleme"}
+# "kaynak sonrası taşlama" bir işlemin adıdır, emir değildir. "ile", "için" ve "sırasında" bu listeye
+# girmez: "Yükü tek çatal ile kaldırma.", "Çalışma sırasında dokunma." yasaktır.
+OLUMSUZ_EMIR_ONCESI_DISI = {"sonrası", "öncesi"}
 OLUMSUZ_KELIME = {"değil", "değildir", "değiller", "değilse", "yok", "yoktur", "hiç", "hiçbir",
                   "hiçbiri", "asla"}
+# Emir olumsuzluğu ve yasak: soru indirimi bunların kaybını hiçbir zaman örtmez.
+OLUMSUZ_EMIR_EK_RE = re.compile(r"^[^\W\d_]{2,}m[ae]y[ıi]n(?:[ıi]z)?$")
 OLUMSUZ_ONEK = ("yasak",)
 # "Sadece X değil, aynı zamanda Y" bir yapay zeka kalıbıdır (Y1). Silinmesi anlam kaybı değildir.
 Y1_DEGIL_RE = (
@@ -184,7 +201,8 @@ def anlam_isaretleri(t):
     k = kucuk(t)
     for desen in Y1_DEGIL_RE:
         k = desen.sub(lambda m: m.group(1), k)
-    bulunan = {"olumsuzluk": [], "olumsuz soru": [], "zorunluluk": [], "olasılık": [], "birinci çoğul": []}
+    bulunan = {"olumsuzluk": [], "olumsuz soru": [], "olumsuz emir": [], "zorunluluk": [], "olasılık": [],
+               "birinci çoğul": []}
     # Cümle sonu: noktalama, ardından kapanan tırnak ya da parantez, sonra boşluk. "2.5" ve "vb.)"
     # içindeki nokta cümleyi bölmez, ama cümlenin içinde kalır.
     for cm in re.finditer(r"((?:[^.!?;]|[.!?;](?![\"'”’)\]]*(?:\s|$)))*)([.!?;][\"'”’)\]]*(?=\s|$)|$)", k):
@@ -196,14 +214,20 @@ def anlam_isaretleri(t):
         kelimeler = [kok(w) for w in jetonlar if w != ","]
         sonrakiler = [jetonlar[j + 1] if j + 1 < len(jetonlar) else None
                       for j, w in enumerate(jetonlar) if w != ","]
+        unlemli = cm.group(2)[:1] == "!"
         for i, w in enumerate(kelimeler):
             son = i == len(kelimeler) - 1
-            if (w in OLUMSUZ_KELIME or w.startswith(OLUMSUZ_ONEK) or OLUMSUZ_EK_RE.match(w)
-                    or (son and noktali and len(kelimeler) >= 3 and OLUMSUZ_EMIR_RE.match(w)
-                        and w not in OLUMSUZ_EMIR_DISI)):
+            # Tekil olumsuz emir: "Asansöre binme.", "Dokunma!". Tek kelime yalnız ünlemle sayılır.
+            tekil_emir = (son and noktali and OLUMSUZ_EMIR_RE.match(w) and w not in OLUMSUZ_EMIR_DISI
+                          and (len(kelimeler) >= 2 or unlemli) and ":" not in cumle
+                          and (i == 0 or kelimeler[i - 1] not in OLUMSUZ_EMIR_ONCESI_DISI))
+            if (w in OLUMSUZ_KELIME or w.startswith(OLUMSUZ_ONEK) or OLUMSUZ_EK_RE.match(w) or tekil_emir
+                    or (w == "yoksa" and not soru)):  # "A mı yoksa B mi?" bağlaçtır
                 bulunan["olumsuzluk"].append(w)
                 if soru:
                     bulunan["olumsuz soru"].append(w)
+                elif tekil_emir or w.startswith(OLUMSUZ_ONEK) or OLUMSUZ_EMIR_EK_RE.match(w):
+                    bulunan["olumsuz emir"].append(w)
             if (w in ZORUNLU_KELIME or w.startswith(ZORUNLU_ONEK)
                     or (ZORUNLU_EK_RE.match(w) and w not in ZORUNLU_DISI)
                     or (son and EMIR_RE.match(w) and w not in EMIR_DISI and not BILDIRME_2COGUL_RE.search(w))):
@@ -274,14 +298,22 @@ def etiket_bul(t, bas, son):
 
 
 def ay_adi(t, son, ham):
-    """Sayıdan sonra ay adı geliyorsa ve sayı bir gün olabiliyorsa True döndürür."""
+    """Sayıdan sonra ay adı geliyorsa ve sayı bir gün olabiliyorsa ayın adını döndürür, yoksa None."""
     am = AY_RE.match(t, son)
     if not am or not re.fullmatch(r"0?[1-9]|[12]\d|3[01]", ham):
-        return False
-    ad = am.group(1)
-    if kucuk(ad) not in AYLAR:
-        return False
-    return ad[0].isupper() or kucuk(ad) not in ("ekim", "aralık")
+        return None
+    kelime = kucuk(am.group(1))
+    for kok_, ay in [(a, a) for a in AYLAR] + list(AY_YUMUSAK.items()):
+        if kelime.startswith(kok_) and kelime[len(kok_):] in AY_EKLERI:
+            ek = kelime[len(kok_):] or kucuk(am.group(2) or "")
+            break
+    else:
+        return None
+    if am.group(1)[0].isupper() or ay not in AY_BELIRSIZ:
+        return ay
+    if ek in AY_ZAMAN_EKLERI or re.match(r"\s+(?:19|20)\d\d(?!\d)", t[am.end():]):
+        return ay
+    return None
 
 
 def degerleri_bul(t, yer):
@@ -293,11 +325,13 @@ def degerleri_bul(t, yer):
         ham = sm.group(0)
         if re.fullmatch(r"\d{1,2}(?:\.\d{1,2})+", ham) and BOLUM_ATIF_RE.match(t, sm.end()):
             continue
-        # Madde ve bölüm başlığındaki sayı bir atıftır: "MADDE 4", "Bölüm 2".
-        if re.search(r"(?<![^\W_])(?:madde|bölüm|kısım)\s$", t[:sm.start()], re.I):
+        # Madde ve bölüm başlığındaki sayı bir atıftır: "MADDE 4", "Bölüm 2". Küçük harfli "bu madde"
+        # bir maddedir ve ardından birim gelen sayı bir değerdir: "Bu madde 40 °C", "Her bölüm 25 kg".
+        if (re.search(r"(?<![^\W_])(?:MADDE|Madde|Bölüm|BÖLÜM|Kısım|KISIM)\s$", t[:sm.start()])
+                and not BIRIM_RE.match(t, sm.end())):
             continue
-        # Belge ve parça kodundaki sayı değer değildir: "ÖRN-07-02", "KX-200".
-        if re.search(r"[^\W\d_]-(?:\d+-)*$", t[:sm.start()]):
+        # Belge ve parça kodundaki sayı ayrı bir değer değildir. Kod bütün olarak ayrıca karşılaştırılır.
+        if any(km.start() < sm.start() < km.end() for km in KOD_RE.finditer(t)):
             continue
         once = t[:sm.start()]
         if re.search(r"(?<![^\W_])[eE]ksi\s$", once) and ham[0].isdigit():  # "eksi 20 °C"
@@ -305,16 +339,19 @@ def degerleri_bul(t, yer):
         son = sm.end()
         birim = yazim = ""
         bm = BIRIM_RE.match(t, son)
-        if re.fullmatch(r"(?:19|20)\d\d", ham) and re.search(rf"(?:{'|'.join(AYLAR)})\s+$", kucuk(once)):
+        ay = ay_adi(t, son, ham)
+        # Yıl ancak "gün ay" ardından gelirse tarihtir: "3 Mart 2026 günü". "Ocak 2000 °C" bir değerdir.
+        if (re.fullmatch(r"(?:19|20)\d\d", ham)
+                and re.search(rf"(?<![\d.,])\d{{1,2}}\s+(?:{'|'.join(AYLAR)})\s+$", kucuk(once))):
             pass  # "3 Mart 2026 günü": ay adından sonraki yıl birim almaz.
         elif re.search(r"%\s?$|(?<![^\W_])[yY]üzde\s$", once):
             birim = "%"
         elif re.search(r"[€$₺]\s?$", once):
             yazim = once.rstrip()[-1]
             birim = birim_kanonik(yazim)
-        elif ay_adi(t, son, ham):
+        elif ay:
             am = AY_RE.match(t, son)
-            yazim, birim = am.group(1), kucuk(am.group(1))
+            yazim, birim = am.group(1), ay
             son = am.end()
         elif bm:
             yazim = bm.group("sembol") or bm.group("uzun") or bm.group("kisa")
@@ -437,6 +474,7 @@ def cikar(dosyalar):
     sonuc = {
         "degerler": [],          # Deger
         "kisaltmalar": defaultdict(list),
+        "kodlar": [],            # (kod, yer)
         "ozel": defaultdict(list),
         "ikililer": Counter(),
         "ikili_bicim": {},
@@ -444,8 +482,8 @@ def cikar(dosyalar):
         "kelimeler": Counter(),
         "kelime_sayisi": 0,
         "metin": "",             # küçük harfli metin, çok kelimeli eşanlamlılar için
-        "isaretler": {"olumsuzluk": [], "olumsuz soru": [], "zorunluluk": [], "olasılık": [],
-                      "birinci çoğul": []},  # (kelime, yer)
+        "isaretler": {"olumsuzluk": [], "olumsuz soru": [], "olumsuz emir": [], "zorunluluk": [],
+                      "olasılık": [], "birinci çoğul": []},  # (kelime, yer)
         "yer_tutucular": [],     # (metin, yer)
     }
     for ad, metin in dosyalar:
@@ -465,6 +503,7 @@ def cikar(dosyalar):
                 sonuc["uyarilar"].append((m.group(1), yer, t))
 
             sonuc["degerler"] += degerleri_bul(t, yer)
+            sonuc["kodlar"] += [(km.group(0), yer) for km in KOD_RE.finditer(t)]
             sonuc["metin"] += kucuk(t) + "\n"
 
             if not tum_buyuk and not baslik:
@@ -671,7 +710,8 @@ def anlam_bolumu(o, kaynak, sade):
 
     ko, so = kaynak["isaretler"]["olumsuzluk"], sade["isaretler"]["olumsuzluk"]
     kq, sq = kaynak["isaretler"]["olumsuz soru"], sade["isaretler"]["olumsuz soru"]
-    if len(so) < len(ko) and len(so) - len(sq) >= len(ko) - len(kq):
+    ke, se = kaynak["isaretler"]["olumsuz emir"], sade["isaretler"]["olumsuz emir"]
+    if len(so) < len(ko) and len(so) - len(sq) >= len(ko) - len(kq) and len(se) >= len(ke):
         # Yalnız soru cümlelerindeki olumsuzluk azaldı: suçlayan soru engel sorusuna dönmüş olabilir.
         ekle("UYARI", f"B2 Olumsuz soru azaldı: kaynakta {len(kq)}, sade metinde {len(sq)}. Suçlayan bir soru "
              'engel sorusuna döndüyse sorun yok (N2). Sorunun istediği bilgi aynı kalmalı.', kq, sq)
@@ -753,6 +793,18 @@ def karsilastir(kaynak, sade):
         o.append("Tekrar silinmiş olabilir. Farklı bir bilgi düşmüşse geri ekle.")
         for goster, kn, sn in tekrar:
             o.append(f"- [UYARI] {goster}: kaynakta {kn} kez, sade metinde {sn} kez")
+
+    sade_kodlar = {k for k, _ in sade["kodlar"]}
+    eksik_kod = [(k, yer) for k, yer in dict(kaynak["kodlar"][::-1]).items() if k not in sade_kodlar]
+    if eksik_kod:
+        o += ["", "## Kodlar", ""]
+        for k, yer in eksik_kod:
+            onek = k.split("-")[0]
+            benzer = sorted(s for s in sade_kodlar if s.split("-")[0] == onek)
+            if benzer:
+                o.append(f"- [UYARI] {k} ({yer}): sade metinde {', '.join(benzer)}. Kod değişmiş olabilir.")
+            else:
+                o.append(f"- [UYARI] {k} ({yer}): sade metinde yok. Belge ya da parça kodu düşmüş olabilir.")
 
     eksik_kis = sorted(set(kaynak["kisaltmalar"]) - set(sade["kisaltmalar"]))
     eksik_ozel = sorted(k for k in kaynak["ozel"] if len(k) > 2 and kucuk(k) not in sade["kelimeler"])

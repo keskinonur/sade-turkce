@@ -170,7 +170,7 @@ Rapor kalite bölümü tarafından onaylanır.
 
 `cikar.py --karsilastir` olumsuzluk, zorunluluk, olasılık ve birinci çoğul şahıs kelimelerini de sayar. Olumsuzluk azalırsa HATA verir, çünkü "açmayın" kelimesinin "açın" olması en tehlikeli sadeleştirme hatasıdır. Kesinlik ya da zorunluluk değişirse UYARI verir. Sade metinde yeni bir birinci çoğul şahıs ("-acağız", "-ıyoruz", "ekibimiz") varsa da UYARI verir. Bu, uydurma bir öznenin işareti olabilir. Sade metindeki `[EKSİK: ...]` yer tutucularını ayrıca listeler.
 
-Olumsuzluk yalnız soru cümlelerinde azaldıysa HATA yerine UYARI verir: "Neden kullanılmadı?" sorusu "Kullanmayı zorlaştıran bir şey var mı?" olabilir (N2).
+Olumsuzluk yalnız soru cümlelerinde azaldıysa HATA yerine UYARI verir: "Neden kullanılmadı?" sorusu "Kullanmayı zorlaştıran bir şey var mı?" olabilir (N2). Düşen bir yasak bu indirimden yararlanmaz. Belge ya da parça kodu ("ÖRN-07-02", "Loctite-243") düşerse ya da değişirse UYARI verir.
 
 Eksik değer, birim farkı, eksik uyarı, seviyesi düşmüş uyarı ya da azalan olumsuzluk bulursa 1 ile çıkar. İki betik de dosyayı okuyamazsa 2 ile çıkar. Bu yüzden iki betik de CI içinde çalışabilir.
 

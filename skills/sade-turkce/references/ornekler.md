@@ -80,7 +80,7 @@ Sonra:
 >
 > Teşekkürler
 
-Notlar: N1 (önce amaç; amaç kaynağın sorularından çıkar). N2 ("neden kullanılmadı?" yerine engeli sor). C1 (düz yazı cümleleri ortalama 7 kelimeden 10 kelimeye çıktı). Sayılar ve sorular aynı kaldı. Yeni söz ya da istek eklenmedi (N6, B4).
+Notlar: N1 (önce amaç; amaç kaynağın sorularından çıkar). Kaynak tekil konuşuyor ("Sorularım"), bu yüzden amaç cümlesi "istiyorum" der. N2 ("neden kullanılmadı?" yerine engeli sor). C1 (düz yazı cümleleri ortalama 7 kelimeden 10 kelimeye çıktı). Sayılar ve sorular aynı kaldı. Yeni söz ya da istek eklenmedi (N6, B4).
 
 ## 5. Şartname maddesi
 

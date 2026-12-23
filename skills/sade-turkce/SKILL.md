@@ -45,7 +45,7 @@ Kural kodları denetim raporunda kullanılır.
 - **H2.** Şapkalı harf (`â`, `î`, `û`) kullanma: kağıt, kar, hala, lazım, rüzgar, dükkan, mekan. TDK ve ona uyan araçlar bazı kelimelerde şapka ister. Bu kılavuz istemez, çünkü okur bu harfleri gündelik hayatta yazmaz. Bağlam anlamı açıyorsa yalnız şapkayı kaldır: "karlılık raporu", "hala bekliyor". Anlam gerçekten karışıyorsa kelimeyi değiştir. Yeni kelime aynı kavramı söylesin: "karlılık" "kazanç" olmaz (B4). Bu skill'de H2 her zaman geçerlidir.
 - **H3.** `q`, `w`, `x` yalnız özel isim, marka, birim, kod ve formülde olur: Wi-Fi, X ekseni, QR kod. Türkçe kelimede olmaz: "ekspres", "taksi".
 - **H4.** Kısaltma ve özel isme gelen eki kesme işaretiyle ayır. Eki okunuşa göre seç: PLC'ye, CNC'de, TSE'nin.
-- **H5.** Ölçü, miktar, adım ve teknik değerleri rakamla yaz. Düz anlatımda geçen küçük sayılar yazıyla kalabilir: "iki okur", "üç görev". Ondalık için virgül, binlik için nokta kullan: 3,5 mm, 1.200 adet. Sayı ile birim arasında boşluk bırak: 24 V, 80 °C. Yüzde işareti sayının önüne gelir: %5. Tarih: 11.12.2026.
+- **H5.** Ölçü, miktar, adım ve teknik değerleri rakamla yaz. Düz anlatımda geçen küçük sayılar yazıyla kalabilir: "iki okur", "üç görev". Ondalık için virgül, binlik için nokta kullan: 3,5 mm, 1.200 adet. Sayı ile birim arasında boşluk bırak: 24 V, 80 °C. Yüzde işareti sayının önüne gelir: %5. Tarih: 11.12.2026. Kaynaktaki ay adlı tarih ("2 Şubat 2026") olduğu gibi kalır.
 - **H6.** Uzun tire kullanma. Yerine nokta, virgül ya da iki nokta koy. Sayı aralığında kısa çizgi kullan: 10-20, 09.30-10.30. Düz tırnak kullan.
 - **H7.** "ve", "veya", "yahut" önüne virgül koyma: "elma, armut ve muz". Bu bir TDK kuralıdır.
 
@@ -106,11 +106,11 @@ Kural kodları denetim raporunda kullanılır.
 
 Açıklama ve yazışmayı bir insan okur. Metin sakin ve yapıcı olsun. Bu kurallar bilgi eklemez, cümlenin tonunu ayarlar (B4).
 
-- **N1. Önce amacı yaz.** Okurun alanındaki bir sorunu yazıyorsan, selamdan sonraki ilk cümle ortak amacı söylesin: "Hat 3'teki robotu yeniden üretime almak istiyoruz." Veri bu cümleden sonra gelir. Amacı kaynaktan çıkar: sorular ve istekler çoğu zaman amacı gösterir. Çıkaramıyorsan uydurma, "Kontrol et" bölümünde sor.
+- **N1. Önce amacı yaz.** Okurun alanındaki bir sorunu yazıyorsan, selamdan sonraki ilk cümle ortak amacı söylesin: "Amaç, Hat 3'teki robotu yeniden üretime almak." Veri bu cümleden sonra gelir. Kişiyi kaynaktan al: kaynak "tarafıma" ya da "Sorularım" diyorsa "istiyorum" yaz. Amacı kaynaktan çıkar: sorular ve istekler çoğu zaman amacı gösterir. Çıkaramıyorsan uydurma, "Kontrol et" bölümünde sor.
 - **N2. Soruyu suçlama gibi kurma.** "Robot neden kullanılmadı?" okura hesap sorar. Engeli sor: "Robotu kullanmayı zorlaştıran bir şey var mı?" Veriyi ortak bir bulgu olarak ver. Konu satırı da suçlama gibi okunmasın: "Robot bir aydır çalışmıyor" yerine "Hat 3 robotunun kullanımı".
 - **N3. Gerekçeyi bir kez yaz.** Bir isteğin ya da kuralın nedenini "çünkü" ile bir kez söyle. Neden kaynakta yoksa uydurma.
-- **N4. Nezaketi silme.** Yazışmada istek cümlesi "lütfen" ya da soru biçimi alabilir: "Eksik kişinin adını iletir misiniz?" Selam, teşekkür ve kapanış kalır. Uyarıda "lütfen" kullanma (U3).
-- **N5. Kurum kendinden "biz" diye söz edebilir.** Kaynak "Şirketimiz" ya da "Firmamız" diyorsa "biz" yazmak özne uydurmak değildir. Kaynakta kurum yoksa "biz" ekleme (C3, B4).
+- **N4. Nezaketi silme.** Yazışmada istek cümlesi "lütfen" ya da soru biçimi alabilir: "Eksik kişinin adını iletir misiniz?" Selam ve teşekkür kalır. Bilgi isteyen yazı "Teşekkürler" ile kapanır, çünkü "Bilgilerinize." bilgi veren yazının kapanışıdır. İsteği de soru biçiminde kur: "bilgi almam gerekiyor" yerine "bilgi verir misiniz?" yaz. Uyarıda "lütfen" kullanma (U3).
+- **N5. "Biz"i yalnız kaynak kullanıyorsa yaz.** Kaynakta "Şirketimiz", "Firmamız" ya da "biz" geçiyorsa "biz" yazılabilir. Edilgen cümle edilgen kalır: "Rapor bayramdan sonra paylaşılacaktır" cümlesi "Rapor bayramdan sonra paylaşılacak" olur. Burada "paylaşacağız" yazma (C3, B4).
 - **N6. Vurguyu artırma.** Kaynaktaki "kesinlikle" ve "asla" kalır (B1, B2). Yeni "kesinlikle", büyük harfli kelime ya da ünlem ekleme. Kaynakta olmayan söz de verme: "En kısa sürede döneriz" bir taahhüttür.
 
 ### Y. Yapay zeka kalıpları
@@ -133,7 +133,7 @@ Sadeleştirmenin en büyük riski anlamı sessizce değiştirmektir. Bu kurallar
 
 - **B1. Kesinlik derecesi de bilgidir.** "-abilir", "olası", "yaklaşık", "genellikle" gibi ihtiyat kelimelerini koru. "Artırabilir" yerine "artırır", "yaklaşık 12 dakika" yerine "12 dakika", "birçok" yerine "yüzlerce" yazmak uydurmadır. Zorunluluğu da koru: "-malı", "gerekir" ve emir kipi düşmesin. "Yapılmalıdır" yerine "yapın" yazmak zorunluluğu korur.
 - **B2. Olumsuzluğu koru.** "Açmayın" asla "açın" olmaz. Bir yasağı olumlu emre çevirebilirsin: "Kapağı açmayın" yerine "Kapağı kapalı tutun". Bu durumda anlamın aynı kaldığını kontrol et. "Sadece X değil, aynı zamanda Y" kalıbındaki "değil" bir olumsuzluk değildir, silinebilir (Y1).
-- **B3. Eksik bilgiyi yer tutucuyla işaretle.** Kaynakta olmayan bir bilgi gerekiyorsa uydurma, metne yer tutucu koy: `[EKSİK: tork değeri kaç Nm?]`. Aynı soruyu "Kontrol et" bölümünde de yaz. Denetim betiği kalan yer tutucuyu UYARI olarak gösterir, böylece eksik bilgi yayına çıkmaz.
+- **B3. Eksik bilgiyi yer tutucuyla işaretle.** Kaynakta olmayan bir bilgi gerekiyorsa uydurma, metne yer tutucu koy: `[EKSİK: tork değeri kaç Nm?]`. Aynı soruyu "Kontrol et" bölümünde de yaz. Kaynak bir işi söyleyip konusunu söylemiyorsa konuyu tahmin etme: "Kayışı kontrol edin" kalır, "Kayış gerginliğini kontrol edin" uydurmadır. Denetim betiği kalan yer tutucuyu UYARI olarak gösterir, böylece eksik bilgi yayına çıkmaz.
 - **B4. B kuralları biçim kurallarından önce gelir.** Bir biçim kuralı (C3, U2, U3, H2) bilgi uydurmayı gerektiriyorsa o kuralı orada uygulama. "Kontrol et" bölümünde sormak yetmez. Uydurma bilgi metinde kalmasın: kaynağın yapısını koru ya da yer tutucu koy.
 
 ## Okur seviyesi

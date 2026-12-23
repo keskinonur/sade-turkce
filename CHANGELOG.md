@@ -1,9 +1,35 @@
 # Değişiklik geçmişi
 
-## Yayımlanmadı
+## 1.2.4
 
-- `cikar.py` gün ve ay adıyla yazılan tarihi değer sayar: "2 Şubat", "30 Ocak'ta". "2 Şubat" yerine "2 Mart" yazılırsa HATA verir. Ay adından sonraki yıl birim almaz. Küçük harfle "ekim" ve "aralık" ay sayılmaz.
-- Tarih yalnız tarihle eşlenir. "2 tane" ile "2 Şubat" aynı değer sayılmaz.
+Dış inceleme ve eval turu 6, v1.2.3'te iki sorun buldu. Ton kuralları modeli kaynakta olmayan "biz" öznesine itti. `cikar.py` yanlış alarmı azaltırken bazı gerçek değişiklikleri de gizledi.
+
+### Düzeltildi
+
+- N5 daraldı: "biz" yalnız kaynakta "Şirketimiz", "Firmamız" ya da "biz" geçiyorsa yazılır. Edilgen cümle edilgen kalır.
+- N1 örneği öznesiz oldu. Kişi kaynaktan alınır: "tarafıma" diyen kaynak "istiyorum" olur.
+- H5: kaynaktaki ay adlı tarih olduğu gibi kalır.
+- B3: kaynak bir işin konusunu söylemiyorsa konu tahmin edilmez ("Kayışı kontrol edin" kalır).
+- N4: bilgi isteyen yazı "Teşekkürler" ile kapanır. İstek soru biçiminde kurulur.
+- `cikar.py` şu değişiklikleri artık gösterir:
+  - "Bu madde 40 °C" ve "Her bölüm 25 kg" gibi değerler. Yalnız büyük harfli "MADDE 4" ve "Bölüm 2" atıf sayılır.
+  - Satır başındaki "14.30", "0.5 ile 1.5 bar" ve "15.03". Bölüm numarası yalnız büyük harfli başlığın önündedir.
+  - "çekim 2000 W" ve "Ocak 2000 °C". Yıl kuralı yalnız "gün ay yıl" sırasına uyar.
+  - İki kelimelik olumsuz emir ("Asansöre binme.") ve ünlemli tek kelime ("Dokunma!").
+  - Değişen belge ve parça kodu ("Loctite-243" → "Loctite-270"). Kod düşerse ya da değişirse UYARI verir.
+  - Soru indirimi düşen bir yasağı artık örtmez.
+- `cikar.py` daha az yanlış alarm verir:
+  - "Uygulama yöntemi: fırça ile sürme" ve "kaynak sonrası taşlama" olumsuz emir sayılmaz.
+  - "yoksa" olumsuzluktur. "A mı yoksa B mi?" sorusunda bağlaçtır.
+  - "15 ocakta" ve "2 Şubatta" gibi bitişik ekli tarihler tanınır. "4 ocak var" ay sayılmaz.
+- `denetle.py`:
+  - N2 "temizlenmedi", "tamamlanmadı" gibi "-lAn" edilgenini de bulur.
+  - "Motor neden ısınmadı?" gibi arıza sorusu ve "neden olan" kalıbı N2 sayılmaz.
+  - Uyarı paragrafı telgraf tabanına (C1) girmez, çünkü uyarı kısa komut ister (U2).
+
+### Eklendi
+
+- `cikar.py` gün ve ay adıyla yazılan tarihi değer sayar: "2 Şubat", "30 Ocak'ta". "2 Şubat" yerine "2 Mart" yazılırsa HATA verir. Tarih yalnız tarihle eşlenir.
 
 ## 1.2.3
 
