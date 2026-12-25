@@ -1,5 +1,19 @@
 # Değişiklik geçmişi
 
+## 1.2.5
+
+Gerçek kullanımda her e-posta "Amacımız, ..." diye başladı. Aynı kişiye giden yazılar aynı kalıpla açıldı ve robotik durdu. N1 örneği de bu kalıpla başlıyordu.
+
+### Değişti
+
+- N1 koşullu oldu. Bilgi, istek ve cevap yazısı doğrudan başlar. Amaç yalnız metin suçlama gibi okunabilecekse öne gelir ve doğal bir cümlenin içinde geçer.
+- Yazışma "Amaç", "Amacım" ya da "Amacımız" diye başlamaz. N1 örneği değişti.
+
+### Eklendi
+
+- `denetle.py --tur yazisma`: selamdan sonraki ilk cümle "Amaç", "Amacım" ya da "Amacımız" ile başlıyorsa UYARI N1 verir.
+- `eposta-acilis-cesitli` senaryosu: aynı kişiye giden bilgi, istek ve cevap yazısı aynı kalıpla açılmaz.
+
 ## 1.2.4
 
 Dış inceleme ve eval turu 6, v1.2.3'te iki sorun buldu. Ton kuralları modeli kaynakta olmayan "biz" öznesine itti. `cikar.py` yanlış alarmı azaltırken bazı gerçek değişiklikleri de gizledi.

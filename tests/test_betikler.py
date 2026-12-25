@@ -767,6 +767,36 @@ class TonTesti(unittest.TestCase):
         self.assertEqual(n2("Robot neden kullanılmadı?"), [])
         self.assertEqual(n2("Robot neden kullanılmadı?", "--tur", "talimat"), [])
 
+    def n1(self, metin, *secenekler):
+        return [b["seviye"] for b in denetle_metin(metin, *secenekler)[1] if b["kod"] == "N1"]
+
+    def test_amac_acilisi_uyari(self):
+        cumle = "Amacımız, robotu yeniden üretime almak."
+        for metin in (cumle, "Merhaba,\n\n" + cumle, "Merhaba,\n" + cumle, "Merhaba, " + cumle.lower(),
+                      "Konu: Hat 3 robotu\n\nMerhaba Ali Bey,\n\n" + cumle,
+                      "Konu: Hat 3 robotu\nMerhaba,\n" + cumle,
+                      "Ali Bey, merhaba,\n\n" + cumle, "Ali Bey,\n\n" + cumle, "Sayın Yetkili,\n\n" + cumle,
+                      "Merhaba! " + cumle, "Merhaba,\n\nAmaç, robotu üretime almak.",
+                      "Merhaba,\n\nAmacım robotu üretime almak.", "Merhaba,\n\nAmacımız: robotu üretime almak."):
+            self.assertEqual(self.n1(metin, "--tur", "yazisma"), ["UYARI"], metin)
+
+    def test_amac_acilisi_her_yazida_bakilir(self):
+        metin = ("Merhaba,\n\nHat 3 yarın duracak.\n\nTeşekkürler\n\n"
+                 "Merhaba,\n\nAmacımız, robotu üretime almak.\n\nTeşekkürler")
+        self.assertEqual(self.n1(metin, "--tur", "yazisma"), ["UYARI"])
+
+    def test_dogal_acilis_temiz(self):
+        for metin in ("Merhaba,\n\nRobotu yeniden üretime almak için iki şey sormak istiyorum.",
+                      "Merhaba,\n\nHat 3 yarın duracak. Amacımız bakımı bir günde bitirmek.",
+                      "Merhaba,\n\nAmaç dışı kullanım garantiyi bitirir.",
+                      "# Amaç\n\nHat 3 yarın duracak."):
+            self.assertEqual(self.n1(metin, "--tur", "yazisma"), [], metin)
+
+    def test_amac_acilisi_yalniz_yazismada(self):
+        metin = "Amaç, robotu yeniden üretime almak."
+        for secenek in ((), ("--tur", "aciklama"), ("--tur", "talimat")):
+            self.assertEqual(self.n1(metin, *secenek), [], secenek)
+
     def test_engel_sorusu_b2_hatasi_vermez(self):
         kaynak = "Konu: Robot kullanılmıyor\n\nRobot 3 gündür duruyor. Robot neden kullanılmadı?\n"
         sade = "Konu: Robotun kullanımı\n\nRobot 3 gündür duruyor. Robotu kullanmayı zorlaştıran bir şey var mı?\n"

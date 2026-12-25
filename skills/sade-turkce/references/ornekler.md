@@ -56,7 +56,7 @@ Sonra:
 >
 > Kontrol et: Gönderim tarihi var mı? "En kısa sürede" yerine tarih yazın.
 
-Notlar: P1 (önce bilgi), K3 ("husus", "müteakip"), K5 ("en kısa sürede"), C3 ve C4 (edilgen, "-maktadır"). Selam ve kapanış e-postanın olağan parçasıdır; gereksizse kısalt, silme.
+Notlar: P1 ve N1 (bilgi yazısı bilgiyle başlar), K3 ("husus", "müteakip"), K5 ("en kısa sürede"), C3 ve C4 (edilgen, "-maktadır"). Selam ve kapanış e-postanın olağan parçasıdır; gereksizse kısalt, silme.
 
 Sorun bildiren e-posta. Okurun alanındaki bir sorunu yazarken metin sert okunabilir.
 
@@ -80,7 +80,7 @@ Sonra:
 >
 > Teşekkürler
 
-Notlar: N1 (önce amaç; amaç kaynağın sorularından çıkar). Kaynak tekil konuşuyor ("Sorularım"), bu yüzden amaç cümlesi "istiyorum" der. N2 ("neden kullanılmadı?" yerine engeli sor). C1 (düz yazı cümleleri ortalama 7 kelimeden 10 kelimeye çıktı). Sayılar ve sorular aynı kaldı. Yeni söz ya da istek eklenmedi (N6, B4).
+Notlar: N1 (metin suçlama gibi okunabilir, bu yüzden ilk cümle ne istendiğini söyler; amaç kaynağın sorularından çıkar). Kaynak tekil konuşuyor ("Sorularım"), bu yüzden ilk cümle "istiyorum" der. N2 ("neden kullanılmadı?" yerine engeli sor). C1 (düz yazı cümleleri ortalama 7 kelimeden 10 kelimeye çıktı). Sayılar ve sorular aynı kaldı. Yeni söz ya da istek eklenmedi (N6, B4).
 
 ## 5. Şartname maddesi
 

@@ -101,6 +101,13 @@ SUCLAYICI_SORU_RE = re.compile(
 # Dönüşlü ve geçişsiz fiil arıza sorusudur: "Motor neden ısınmadı?", "Parça neden kırılmadı?"
 UYARI_BASI_RE = re.compile(r"\s*(?:\*\*)?(?:TEHLİKE|UYARI|DİKKAT|ÖNEMLİ|NOT)\b")
 SUCLAYICI_DISI_KOK = ("ısın", "soğu", "kırıl", "bozul", "eril", "açıl", "kapan", "dolu", "boşal", "yanıl")
+# Yazışmada selamdan sonraki ilk cümle "Amaç, ...", "Amacım ..." ya da "Amacımız ..." diye başlamaz (N1).
+# "Merhaba Ali Bey," ve "Ali Bey, merhaba," selamdır. Selam ile ilk cümle aynı satırda da olabilir.
+SELAM_RE = re.compile(
+    r"\W*(?:[^,.!?:]{1,40},?\s+)??(?:merhaba(?:lar)?|selam(?:lar)?|günaydın|iyi (?:günler|akşamlar|çalışmalar)|"
+    r"sayın|sevgili|değerli)(?![^\W_])[^,.!?:]{0,60}(?:[,.!:]+\s*|$)")
+KONU_RE = re.compile(r"\W*konu\s*:")
+AMAC_ACILIS_RE = re.compile(r"\W*(?:amaç|amacım|amacımız)(?![^\W_])(?!\s+(?:dışı|edin))")
 YER_TUTUCU_RE = re.compile(r"\[(?:EKSİK|Eksik|eksik)\b[^\]\n]*\]")
 TIRNAK_RE = re.compile(r'"[^"\n]*"|“[^”\n]*”|«[^»\n]*»|\[(?:EKSİK|Eksik|eksik)\b[^\]\n]*\]')
 
@@ -544,6 +551,37 @@ def son_ek_dir_mi(cumle):
     return bool(re.search(r"[dt][ıiuü]r(?:l[ae]r)?$", son)) and not son.endswith(DIR_DISI)
 
 
+def acilis_denetle(rapor, blok_cumleleri):
+    """Yazışmada selamdan sonraki ilk cümlenin amaç kalıbıyla başlayıp başlamadığına bakar (N1).
+
+    Bir dosyada birden çok yazı olabilir. Her selam yeni bir açılış sayılır.
+    """
+    acilis = True
+    for blok, cumleler in blok_cumleleri:
+        if blok["tur"] == "baslik":
+            continue
+        for no, cumle in cumleler:
+            kalan = kucuk(cumle)
+            if KONU_RE.match(kalan):
+                # Konu satırı ile selam arasında boş satır yoksa ikisi tek cümle görünür.
+                selam = re.search(r"\s(?=(?:merhaba|selam|günaydın|iyi günler|sayın)(?![^\W_]))", kalan)
+                if not selam:
+                    continue
+                kalan = kalan[selam.end():]
+            m = SELAM_RE.match(kalan)
+            if m:
+                acilis = True
+                kalan = kalan[m.end():]
+            # "Ali Bey," gibi yalnız hitap olan satır açılışı bitirmez.
+            if not kalan.strip() or kalan.rstrip().endswith(","):
+                continue
+            if acilis and AMAC_ACILIS_RE.match(kalan):
+                rapor.ekle("UYARI", "N1", no, kisa(cumle),
+                           "Yazı amaç kalıbıyla başlıyor. Doğrudan durumla ya da istekle başla. "
+                           "Amaç gerekiyorsa cümlenin içinde geçsin.")
+            acilis = False
+
+
 def tekduzelik_denetle(rapor, cumleler, metin_turu=None):
     """Paragrafta art arda -dır ile biten ya da çok kısa cümleleri bulur (C11, C1).
 
@@ -742,6 +780,9 @@ def denetle(metin, sozluk, sinir=20, talimat_siniri=15, alinti_dahil=False, meti
             toplam_kelime += len(kelimeler)
             toplam_uzunluk += uzunluk
             toplam_hece += sum(hece_say(k) for k in kelimeler)
+
+    if metin_turu == "yazisma":
+        acilis_denetle(rapor, blok_cumleleri)
 
     # Talimat adımı ve madde dışındaki düz yazı telgraf gibi kesilmiş mi? (C1)
     if metin_turu != "talimat" and len(paragraf_uzunluklari) >= TABAN_EN_AZ:

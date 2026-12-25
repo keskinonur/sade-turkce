@@ -106,7 +106,10 @@ Kural kodları denetim raporunda kullanılır.
 
 Açıklama ve yazışmayı bir insan okur. Metin sakin ve yapıcı olsun. Bu kurallar bilgi eklemez, cümlenin tonunu ayarlar (B4).
 
-- **N1. Önce amacı yaz.** Okurun alanındaki bir sorunu yazıyorsan, selamdan sonraki ilk cümle ortak amacı söylesin: "Amaç, Hat 3'teki robotu yeniden üretime almak." Veri bu cümleden sonra gelir. Kişiyi kaynaktan al: kaynak "tarafıma" ya da "Sorularım" diyorsa "istiyorum" yaz. Amacı kaynaktan çıkar: sorular ve istekler çoğu zaman amacı gösterir. Çıkaramıyorsan uydurma, "Kontrol et" bölümünde sor.
+- **N1. Doğrudan başla. Amacı yalnız metin suçlama gibi okunabilecekse öne al.** Bilgi yazısı durumla, istek yazısı istekle, cevap yazısı cevapla başlar. Okurun alanındaki bir sorunu yazıyorsan ilk cümlede ne istediğini söyle, veriyi sonra ver. Amaç doğal bir cümlenin içinde geçsin: "Robotu yeniden üretime almak için iki şey sormak istiyorum."
+  - Yazışmaya "Amaç", "Amacım" ya da "Amacımız" diye başlama. Bu kalıp her yazıda tekrar eder ve robotik durur.
+  - Örnek cümleyi kalıp gibi kopyalama. Aynı kişiye birden çok yazı varsa her birini kendi konusuyla aç.
+  - Kişiyi ve amacı kaynaktan al. Kaynak "tarafıma" ya da "Sorularım" diyorsa "istiyorum" yaz. Sorular ve istekler çoğu zaman amacı gösterir. Suçlama gibi okunabilecek metinde amacı çıkaramıyorsan uydurma, "Kontrol et" bölümünde sor.
 - **N2. Soruyu suçlama gibi kurma.** "Robot neden kullanılmadı?" okura hesap sorar. Engeli sor: "Robotu kullanmayı zorlaştıran bir şey var mı?" Veriyi ortak bir bulgu olarak ver. Konu satırı da suçlama gibi okunmasın: "Robot bir aydır çalışmıyor" yerine "Hat 3 robotunun kullanımı".
 - **N3. Gerekçeyi bir kez yaz.** Bir isteğin ya da kuralın nedenini "çünkü" ile bir kez söyle. Neden kaynakta yoksa uydurma.
 - **N4. Nezaketi silme.** Yazışmada istek cümlesi "lütfen" ya da soru biçimi alabilir: "Eksik kişinin adını iletir misiniz?" Selam ve teşekkür kalır. Bilgi isteyen yazı "Teşekkürler" ile kapanır, çünkü "Bilgilerinize." bilgi veren yazının kapanışıdır. İsteği de soru biçiminde kur: "bilgi almam gerekiyor" yerine "bilgi verir misiniz?" yaz. Uyarıda "lütfen" kullanma (U3).
@@ -159,7 +162,7 @@ Sadeleştirirken bilgi silme, bilgi de ekleme. Yeni sayı, örnek, tarih ya da a
    python3 <skill-klasörü>/scripts/denetle.py metin.md
    echo "Metin." | python3 <skill-klasörü>/scripts/denetle.py -
    ```
-   Betik harf, kelime, cümle ve yapay zeka kalıbı kurallarını denetler. Açıklama ve yazışmada telgraf gibi metni ve suçlama gibi soruyu da bulur (C1, N2). Ateşman puanını da hesaplar. İngilizce cümleleri atlar. Proje sözlüğü varsa `--sozluk terimler.md` ekle. Metnin tamamı talimatsa `--tur talimat`, açıklama ya da yazışmaysa `--tur aciklama` ya da `--tur yazisma` ekle.
+   Betik harf, kelime, cümle ve yapay zeka kalıbı kurallarını denetler. Açıklama ve yazışmada telgraf gibi metni ve suçlama gibi soruyu, yazışmada "Amacımız" diye başlayan yazıyı da bulur (C1, N2, N1). Ateşman puanını da hesaplar. İngilizce cümleleri atlar. Proje sözlüğü varsa `--sozluk terimler.md` ekle. Metnin tamamı talimatsa `--tur talimat`, açıklama ya da yazışmaysa `--tur aciklama` ya da `--tur yazisma` ekle.
 6. Betiğin her bulgusunu metinde kontrol et. Betik kesin karar vermez. Örneğin "-ıp" ile biten bir ismi zarf-fiil sanabilir. Gerçek sorunu düzelt, yanlış alarmı geç. Aynı yanlış alarm her denetimde çıkıyorsa satırın üstüne bir yorum koy: `<!-- denetle: sonraki-satır C6 -->`. Bir bölüm için `<!-- denetle: kapat C6 -->` ve `<!-- denetle: aç C6 -->` kullan. Betik çalışmıyorsa aşağıdaki kontrol listesini elle uygula.
 7. Bilgiyi karşılaştır. Sadeleştirmede kaynak ve sade metni iki dosyaya yaz ve karşılaştır:
    ```
@@ -233,7 +236,7 @@ Betik yoksa ya da son okumada bu soruları sor:
 10. Kaynaktaki her sayı, isim, koşul ve uyarı yerinde mi? Uydurma bilgi var mı? (B4)
 11. Olumsuzluk ve ihtiyat korundu mu? "Açmayın" "açın", "olabilir" "olur" olmadı mı? (B1, B2)
 12. Yer tutucu kaldı mı? Kaldıysa kullanıcıya soruldu mu? (B3)
-13. Açıklama ve yazışma telgraf gibi mi okunuyor? Soru suçlama gibi mi? Amaç, gerekçe ve nezaket yerinde mi? (C1, N1-N6)
+13. Açıklama ve yazışma telgraf gibi mi okunuyor? Soru suçlama gibi mi? Yazı "Amacımız" diye mi başlıyor? Gerekçe ve nezaket yerinde mi? (C1, N1-N6)
 
 ## Ek dosyalar
 

@@ -40,7 +40,7 @@ Kurallar STE gibi kodludur. Her bulgu hangi kurala dayandığını söyler.
 | U | Uyarı | TEHLİKE, UYARI, DİKKAT, ÖNEMLİ, NOT |
 | B | Bilgi koruma | Kesinlik derecesi, olumsuzluk, eksik bilgi için yer tutucu, bilgi biçimden önce gelir |
 | P | Paragraf | Önce sonuç, en fazla 6 cümle |
-| N | Ton | Önce amaç, suçlamayan soru, nezaket kalır, vurgu artmaz |
+| N | Ton | Doğrudan giriş, suçlamayan soru, nezaket kalır, vurgu artmaz |
 | Y | Yapay zeka kalıpları | "X değil, Y" karşıtlığı, şişirme, özet kapanış |
 
 Tam liste [`skills/sade-turkce/SKILL.md`](skills/sade-turkce/SKILL.md) dosyasındadır.
