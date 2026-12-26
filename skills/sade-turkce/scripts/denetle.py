@@ -824,7 +824,7 @@ def denetle(metin, sozluk, sinir=20, talimat_siniri=15, alinti_dahil=False, meti
             seviye = "UYARI" if metin_turu in ("aciklama", "yazisma") else "BİLGİ"
             rapor.ekle(seviye, "C1", paragraf_uzunluklari[0][0], f"ortalama {sayi_yaz(ortalama)} kelime",
                        f"Düz yazı cümleleri çok kısa (en az {ORTALAMA_TABANI} olsun). "
-                       "Bağlı bilgileri \"ve\", \"çünkü\", \"bu yüzden\" ile birleştir.")
+                       "Birbirine bağlı bilgileri aynı cümlede birleştir.")
 
     atesman = None
     if cumle_sayisi:

@@ -1,5 +1,20 @@
 # Değişiklik geçmişi
 
+## 1.2.7
+
+Skill çıktısı, insanların yazdığı sade paragraflarla karşılaştırıldı. Skill cümleleri hep aynı boyda kuruyordu ve bazı metinlerde "bu yüzden" ile "böylece" kalıba dönüyordu.
+
+### Eklendi
+
+- C12: açıklama ve yazışmada cümle boyu değişir, sonuç bağlacı tekrar etmez. Talimat ve uyarı bu kurala girmez.
+
+### Değişti
+
+- C1 ve C2: birbirine bağlı iki bilgi aynı cümlede kalır. Neden ile sonuç tek bilgi sayılır.
+- Okur seviyesi: terim sözlük tanımıyla değil, işlevini anlatan bir cümleyle açıklanır. Yalnız ana ileti için gereken terim açıklanır.
+- Sadeleştirme kaynak dosyanın üstüne yazmaz. Kullanıcı açıkça isterse yazar.
+- B3: kaynakta eksik olan formül metne yazılmaz. Standart formül "Kontrol et" bölümünde önerilir.
+
 ## 1.2.6
 
 ### Düzeltildi

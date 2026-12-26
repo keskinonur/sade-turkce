@@ -21,6 +21,8 @@ Sade metin bilgi kaybetmez. Sayı, birim, tolerans, isim ve teknik terim aynen k
 
 Yanıta sade metinle başla. Betik sonucunu ve Ateşman puanını sade metnin önüne yazma. Gerekiyorsa "Ne değişti" bölümünde bir madde yap.
 
+Kaynak dosyanın üstüne yazma. Sade metni yanıtta ver. Karşılaştırma için dosya gerekiyorsa sade metni ayrı bir dosyaya yaz (iş akışı, adım 7). Kaynak dosyayı yalnız kullanıcı açıkça isterse değiştir: "dosyayı güncelle", "üstüne yaz".
+
 **Denetle.** Kullanıcı metne bakılmasını ister ama yeniden yazım istemez ("kontrol et", "okunur mu", "yapay zeka kokuyor mu"). Her bulgu için kural kodunu, metinden kısa alıntıyı ve kısa bir düzeltme yaz. Ateşman puanını ver. Sonda sadeleştirmeyi öner. Metni yeniden yazma.
 
 ## Başlamadan önce
@@ -61,8 +63,8 @@ Kural kodları denetim raporunda kullanılır.
 
 ### C. Cümle
 
-- **C1. Cümle kısa olsun, ama telgraf gibi olmasın.** Talimat cümlesi en fazla 15 kelime. Açıklama cümlesi en fazla 20 kelime. Açıklama ve yazışmada ortalama 8 ile 12 kelime iyidir. Ortalama 7 kelimenin altına inerse metin telgraf gibi okunur. Art arda üç kısa cümle (5 kelime ya da daha az) yazma. Bağlı iki bilgiyi "ve", "çünkü", "bu yüzden" ile bağla. Talimat adımları bu tabana girmez.
-- **C2. Bir cümlede bir bilgi ya da bir iş olsun.**
+- **C1. Cümle kısa olsun, ama telgraf gibi olmasın.** Talimat cümlesi en fazla 15 kelime. Açıklama cümlesi en fazla 20 kelime. Açıklama ve yazışmada ortalama 8 ile 12 kelime iyidir. Ortalama 7 kelimenin altına inerse metin telgraf gibi okunur. Art arda üç kısa cümle (5 kelime ya da daha az) yazma. Birbirine bağlı iki bilgiyi ayrı cümlelere bölme, aynı cümlede tut. Talimat adımları bu tabana girmez.
+- **C2. Bir cümlede bir bilgi ya da bir iş olsun.** Açıklama ve yazışmada neden ile sonucu ya da durum ile etkisi tek bilgi sayılır.
 - **C3. Etken çatı kullan, işi yapanı söyle.** "Vana operatör tarafından kapatılır" yerine "Operatör vanayı kapatır" yaz. Talimatta edilgen hiç kullanma. Açıklamada işi yapan önemsizse edilgen kullanabilirsin: "Parça 80 °C'ye ısıtılır." "Tarafından" Türkçenin kendi yapısıdır. Açıklamada işi yapanı vurgulamak gerekiyorsa kalabilir: "Rapor kalite bölümü tarafından onaylanır." Yazarın kendi kurumu işi yapıyorsa etken kur: "Ekibimiz tarafından gerçekleştirilmiştir" yerine "Ekibimiz yaptı". Kaynak işi yapanı söylemiyorsa özne uydurma (B4). Edilgen bırak ya da `[EKSİK: kim?]` koy.
 - **C4. Bürokratik kip kullanma.** "-mektedir", "-maktadır", "-mekte olup", "-miştir" yerine geniş zaman, şimdiki zaman ya da "-di" kullan. "Sistem veri toplamaktadır" yerine "Sistem veri toplar" yaz.
 - **C5. Şişkin fiil kurma.** Asıl fiili kullan. "Kontrol işlemini gerçekleştirin" yerine "Kontrol edin". "Temizliğin yapılması sağlanmalıdır" yerine "Temizleyin".
@@ -72,6 +74,7 @@ Kural kodları denetim raporunda kullanılır.
 - **C9. Düz sıra kullan.** Özne başta, yüklem sonda olur. Teknik metinde devrik cümle kurma.
 - **C10. Koşulu başa yaz.** "Lamba kırmızı yanarsa makineyi durdurun." Okur önce durumu, sonra işi görür.
 - **C11. Cümle sonlarını çeşitlendir.** Açıklamada art arda üç cümleyi "-dır" ekiyle bitirme: "Sistem hızlıdır. Bakımı kolaydır. Fiyatı uygundur." Tanım cümlesinde "-dır" kalabilir. Ötekileri geniş zamanla ya da eksiz kur: "Sistem hızlı çalışır. Bakımı kolay." Talimatta bu kural yoktur.
+- **C12. Cümle boyunu değiştir.** Açıklama ve yazışmada her cümle aynı boyda olursa metin robotik okunur. Kısa cümlelerin arasına, parçaları birbirine bağlı 13 ile 20 kelimelik cümleler de koy. Uzun cümleyi yalnız okur kaybolacaksa böl. Bağlacı da tekrar etme: "böylece", "bu yüzden" ve "bu nedenle" metinde birkaç cümlede bir geçerse kalıp olur. Çoğu yerde cümlelerin sırası ilişkiyi zaten gösterir. Talimatta ve uyarıda bu kural yoktur.
 
 ### T. Talimat
 
@@ -136,16 +139,16 @@ Sadeleştirmenin en büyük riski anlamı sessizce değiştirmektir. Bu kurallar
 
 - **B1. Kesinlik derecesi de bilgidir.** "-abilir", "olası", "yaklaşık", "genellikle" gibi ihtiyat kelimelerini koru. "Artırabilir" yerine "artırır", "yaklaşık 12 dakika" yerine "12 dakika", "birçok" yerine "yüzlerce" yazmak uydurmadır. Zorunluluğu da koru: "-malı", "gerekir" ve emir kipi düşmesin. "Yapılmalıdır" yerine "yapın" yazmak zorunluluğu korur.
 - **B2. Olumsuzluğu koru.** "Açmayın" asla "açın" olmaz. Bir yasağı olumlu emre çevirebilirsin: "Kapağı açmayın" yerine "Kapağı kapalı tutun". Bu durumda anlamın aynı kaldığını kontrol et. "Sadece X değil, aynı zamanda Y" kalıbındaki "değil" bir olumsuzluk değildir, silinebilir (Y1).
-- **B3. Eksik bilgiyi yer tutucuyla işaretle.** Kaynakta olmayan bir bilgi gerekiyorsa uydurma, metne yer tutucu koy: `[EKSİK: tork değeri kaç Nm?]`. Aynı soruyu "Kontrol et" bölümünde de yaz. Kaynak bir işi söyleyip konusunu söylemiyorsa konuyu tahmin etme: "Kayışı kontrol edin" kalır, "Kayış gerginliğini kontrol edin" uydurmadır. Denetim betiği kalan yer tutucuyu UYARI olarak gösterir, böylece eksik bilgi yayına çıkmaz.
+- **B3. Eksik bilgiyi yer tutucuyla işaretle.** Kaynakta olmayan bir bilgi gerekiyorsa uydurma, metne yer tutucu koy: `[EKSİK: tork değeri kaç Nm?]`. Eksik formül de böyledir: standart formülü bilsen bile metne yazma, "Kontrol et" bölümünde öner. Aynı soruyu "Kontrol et" bölümünde de yaz. Kaynak bir işi söyleyip konusunu söylemiyorsa konuyu tahmin etme: "Kayışı kontrol edin" kalır, "Kayış gerginliğini kontrol edin" uydurmadır. Denetim betiği kalan yer tutucuyu UYARI olarak gösterir, böylece eksik bilgi yayına çıkmaz.
 - **B4. B kuralları biçim kurallarından önce gelir.** Bir biçim kuralı (C3, U2, U3, H2) bilgi uydurmayı gerektiriyorsa o kuralı orada uygulama. "Kontrol et" bölümünde sormak yetmez. Uydurma bilgi metinde kalmasın: kaynağın yapısını koru ya da yer tutucu koy.
 
 ## Okur seviyesi
 
 Sade yazmak okuru küçümsemek değildir. Teknik kesinliği koru, cümleyi sadeleştir.
 
-Okurların bir kısmı bir terimi bilmiyorsa, terimi ilk geçtiği yerde kısa ve ayrı bir cümleyle açıkla. Parantez içine uzun açıklama yazma. Bilen okur bu cümleyi atlar.
+Okurun ne bildiğini bilmiyorsan, ana iletiyi anlamak için gereken terimleri ilk geçtikleri yerde açıkla. Her terimi açıklama. Sözlük tanımı yazma: terimin burada ne işe yaradığını, anlatının içinde söyle. "Enkoder, konum ölçen bir algılayıcıdır." yerine "Motorun nerede durduğunu enkoder ölçer." yaz. Parantez içine uzun açıklama koyma.
 
-Sadeleştirirken bilgi silme, bilgi de ekleme. Yeni sayı, örnek, tarih ya da adım uydurma (B1-B4). Ayrıntı çoksa ana metni kısa tut. Ayrıntıyı sona, "Ek bilgi" başlığı altına taşı.
+Sadeleştirirken bilgi silme, bilgi de ekleme. Tek istisna, herkesin kabul ettiği kısa terim açıklamasıdır. Eklediğin açıklamayı "Ne değişti" bölümünde bildir. Yeni sayı, formül, örnek, tarih, neden ya da adım uydurma (B1-B4). Ayrıntı çoksa ana metni kısa tut. Ayrıntıyı sona, "Ek bilgi" başlığı altına taşı.
 
 ## İş akışı
 
@@ -236,7 +239,7 @@ Betik yoksa ya da son okumada bu soruları sor:
 10. Kaynaktaki her sayı, isim, koşul ve uyarı yerinde mi? Uydurma bilgi var mı? (B4)
 11. Olumsuzluk ve ihtiyat korundu mu? "Açmayın" "açın", "olabilir" "olur" olmadı mı? (B1, B2)
 12. Yer tutucu kaldı mı? Kaldıysa kullanıcıya soruldu mu? (B3)
-13. Açıklama ve yazışma telgraf gibi mi okunuyor? Soru suçlama gibi mi? Yazı "Amacımız" diye mi başlıyor? Gerekçe ve nezaket yerinde mi? (C1, N1-N6)
+13. Açıklama ve yazışma telgraf gibi mi okunuyor? Cümleler hep aynı boyda mı, aynı bağlaç tekrar ediyor mu? Soru suçlama gibi mi? Yazı "Amacımız" diye mi başlıyor? Gerekçe ve nezaket yerinde mi? (C1, C12, N1-N6)
 
 ## Ek dosyalar
 

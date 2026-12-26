@@ -107,12 +107,12 @@ Notlar: P1 (önce karar), C3 (işi yapan özne), C5 ("gerçekleştirilmesine"), 
 
 ## 7. Karma okura teknik açıklama
 
-Okurlar arasında teknisyen de mühendis de var. Terimi silme. İlk geçtiği yerde kısa ve ayrı bir cümleyle açıkla.
+Okurlar arasında teknisyen de mühendis de var. Terimi silme. İlk geçtiği yerde işlevini söyleyerek açıkla.
 
 Önce:
 > Sistem, enkoder geri beslemesi üzerinden kapalı çevrim konum kontrolü yaparak servo motorun hedef pozisyondan sapmasını ±0,05 mm tolerans dahilinde tutmaktadır.
 
 Sonra:
-> Sistem kapalı çevrim konum kontrolü yapar. Yani enkoder motorun konumunu ölçer, sistem de sapmayı düzeltir. Servo motor hedef konumdan en fazla ±0,05 mm sapar.
+> Sistem kapalı çevrim konum kontrolü yapar. Enkoder motorun nerede olduğunu sürekli ölçer, sistem de hedeften her sapmada motoru geri getirir. Servo motor hedef konumdan en fazla ±0,05 mm sapar.
 
-Notlar: Terim ("kapalı çevrim", "enkoder") korundu. Açıklama ayrı cümlede, mühendis atlayabilir. Tolerans aynen kaldı. C4 ("-maktadır"), C6 ("yaparak").
+Notlar: Terim ("kapalı çevrim", "enkoder") korundu. Açıklama tanım gibi değil, işleyişi anlatır. C12 (kısa, uzun, kısa cümle). Tolerans aynen kaldı. C4 ("-maktadır"), C6 ("yaparak").

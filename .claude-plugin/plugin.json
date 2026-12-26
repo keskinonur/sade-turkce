@@ -1,7 +1,7 @@
 {
   "name": "sade-turkce",
   "displayName": "Sade Türkçe (STE-TR)",
-  "version": "1.2.6",
+  "version": "1.2.7",
   "description": "ASD-STE100 mantığıyla sade Türkçe yazım: yazar, sadeleştirir, denetler. Terim sözlüğü ve bilgi koruma içerir.",
   "author": {
     "name": "Onur Keskin",
