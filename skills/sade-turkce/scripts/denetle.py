@@ -442,10 +442,42 @@ BITISIK_BIRIM_RE = re.compile(
 )
 
 
+ONDALIK_RE = re.compile(r"(?<![\w.])(?:\d+\.(?:\d{1,2}|\d{4,})|0\.\d{3})(?!\d|\.\d)")
+# "11.30 ve 16.00'da", "09.30, 11.30 ya da 16.00'da": saatleri birbirine bağlayan parça
+SAAT_BAGI_RE = re.compile(r"\s*,\s*|\s+(?:ve|veya|ya da|ile)\s+")
+BIRIM_ARDINDAN_RE = re.compile(
+    r"\s?(?:" + "|".join(re.escape(b) for b in sorted(SEMBOL_BIRIMLER, key=len, reverse=True)) + r")(?![^\W_])")
+
+
+def saat_bicimi_mi(m):
+    saat, _, dakika = m.group(0).partition(".")
+    return len(dakika) == 2 and int(saat) <= 24 and int(dakika) <= 59
+
+
+def saat_konumlari(t):
+    """Satırdaki saatlerin başlangıç konumları. Bağlı saatlerden biri saatse hepsi saattir."""
+    konumlar, dizi, onceki = set(), [], None
+
+    def diziyi_kapat():
+        if any(saat_mi(t, m) for m in dizi):
+            konumlar.update(m.start() for m in dizi)
+
+    for m in ONDALIK_RE.finditer(t):
+        # Birim alan değer saat değildir: "saat 11.30, 3.50 mm"
+        if not saat_bicimi_mi(m) or BIRIM_ARDINDAN_RE.match(t, m.end()):
+            continue
+        if onceki and not SAAT_BAGI_RE.fullmatch(t, onceki.end(), m.start()):
+            diziyi_kapat()
+            dizi = []
+        dizi.append(m)
+        onceki = m
+    diziyi_kapat()
+    return konumlar
+
+
 def saat_mi(t, m):
     """TDK saati noktayla yazar: 08.30, saat 14.00. Saat ondalık sayı sayılmaz."""
-    saat, _, dakika = m.group(0).partition(".")
-    if not (len(dakika) == 2 and int(saat) <= 24 and int(dakika) <= 59):
+    if not saat_bicimi_mi(m):
         return False
     once = t[max(0, m.start() - 6):m.start()].lower()
     sonra = t[m.end():m.end() + 8]
@@ -479,8 +511,9 @@ def satir_denetle(rapor, satir_bilgisi, sapka_izin):
                        "Kıvrık tırnak. Düz tırnak kullan.", (no, "H6t"))
         for m in re.finditer(r"\d\s*%(?!\s?\d)", t):
             rapor.ekle("BİLGİ", "H5", no, m.group(0), "Yüzde işareti sayının önüne gelir: %5.")
-        for m in re.finditer(r"(?<![\w.])(?:\d+\.(?:\d{1,2}|\d{4,})|0\.\d{3})(?!\d|\.\d)", t):
-            if saat_mi(t, m):
+        saatler = saat_konumlari(t)
+        for m in ONDALIK_RE.finditer(t):
+            if m.start() in saatler:
                 continue
             rapor.ekle("BİLGİ", "H5", no, m.group(0),
                        "Ondalık için virgül kullan: 3,5. Sürüm numarasıysa geç.")

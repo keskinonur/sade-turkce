@@ -1,5 +1,11 @@
 # Değişiklik geçmişi
 
+## 1.2.6
+
+### Düzeltildi
+
+- `denetle.py` bağlı saatleri ondalık sayı sanmaz (H5): "11.30 ve 16.00'da". "ve", "veya", "ya da", "ile" ya da virgülle bağlı saatlerden biri saatse hepsi saat sayılır. Birim alan değer saat sayılmaz.
+
 ## 1.2.5
 
 Gerçek kullanımda her e-posta "Amacımız, ..." diye başladı. Aynı kişiye giden yazılar aynı kalıpla açıldı ve robotik durdu. N1 örneği de bu kalıpla başlıyordu.

@@ -852,6 +852,20 @@ class SurumBirIkiTesti(unittest.TestCase):
         self.assertEqual(self.kodlar("Elma, armut, ve muz aldık."), ["H7"])
         self.assertEqual(self.kodlar('Kalıplar: "Sonuç olarak", "Özetle" ve benzerleri.'), [])
 
+    def test_bagli_saatler(self):
+        def h5(metin):
+            return [b["alinti"] for b in self.bulgular(metin) if b["kod"] == "H5"]
+        for metin in ("Diziye her gün 11.30 ve 16.00'da bakın.", "Diziye 09.30, 11.30 ve 16.00'da bakın.",
+                      "Diziye 11.30 ya da 16.00'da bakın.", "Diziye 11.30 veya 16.00'da bakın.",
+                      "Diziye saat 11.30 ile 16.00 arasında bakın.", "Diziye 09.30-10.30, 13.00 ve 16.00 için bakın."):
+            self.assertEqual(h5(metin), [], metin)
+        for metin, beklenen in (("Boşluk 3.5 mm olmalı.", ["3.5"]),
+                                ("Boşluk 2.50 ve 3.50 mm olmalı.", ["2.50", "3.50"]),
+                                ("Saat 11.30, 3.50 mm boşluk bırakın.", ["3.50"]),
+                                ("Boşluk 3.50 olmalı. Hatta 16.00'da bakın.", ["3.50"]),
+                                ("Boşluk 3.5 ve 16.00'da ölçülür.", ["3.5"])):
+            self.assertEqual(h5(metin), beklenen, metin)
+
     def test_aralik_cizgisi_ve_saat(self):
         b = self.bulgular("Vardiya 08.00–16.00 arasıdır.")
         self.assertEqual([(x["kod"], x["seviye"]) for x in b], [("H6", "BİLGİ")])
